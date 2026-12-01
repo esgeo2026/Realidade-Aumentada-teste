@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartão da maquete para imprimir</title>
+<style>
+  body { margin:0; font-family:system-ui,sans-serif; text-align:center; }
+  img { width:18cm; max-width:96vw; }
+  @page { size:A4 portrait; margin:1cm; }
+  @media print { .tela { display:none; } img { width:18cm; max-width:none; } }
+</style>
+</head>
+<body>
+  <p class="tela">Imprima em A4, em cores, em papel fosco, com escala 100%. <button onclick="print()">Imprimir</button></p>
+  <img src="cartao.png" alt="Cartão da maquete da bacia hidrográfica">
+</body>
+</html>

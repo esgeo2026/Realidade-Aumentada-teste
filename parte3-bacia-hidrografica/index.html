@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RA - Bacia hidrográfica (6º ano)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/estilo.css">
+  <script type="importmap">
+  { "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body>
+  <!-- cena 3D (e, no modo cartão, a imagem da câmera). É o plano B sem câmera: funciona sempre. -->
+  <div id="palco" role="img" aria-label="Maquete 3D de uma bacia hidrográfica com relevo, rios, vegetação, plantação, estrada e casas"></div>
+  <div id="palcoCartao" hidden></div>
+
+  <div id="interface">
+    <div id="nomes"></div>
+
+    <header id="topo">
+      <div class="titulo">
+        <h1>Bacia hidrográfica</h1>
+        <p id="aviso"></p>
+      </div>
+      <div class="indicadores">
+        <div class="indicador" id="indChuva">
+          <span class="nomeInd">Chuva</span>
+          <div class="gotas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <strong id="valorChuva">sem chuva</strong>
+        </div>
+        <div class="indicador" id="indRio">
+          <span class="nomeInd">Nível do rio</span>
+          <div class="regua" aria-hidden="true"><div id="reguaAgua"></div><b style="left:50%"></b></div>
+          <strong id="valorRio">normal</strong>
+        </div>
+      </div>
+      <p id="leitura" aria-live="polite"></p>
+    </header>
+
+    <div id="base">
+      <section id="cartaoInfo" class="folha" hidden aria-live="polite">
+        <div class="cabFolha"><h2 id="infoTitulo"></h2><button id="infoFechar" aria-label="Fechar explicação">Fechar</button></div>
+        <div id="infoTexto"></div>
+        <label id="pontoRio" hidden>Mude o ponto escolhido no rio
+          <input type="range" id="pontoControle" min="20" max="85" value="52">
+        </label>
+        <div class="linha" id="infoBotoes"></div>
+      </section>
+
+      <section id="painelChuva" class="folha" hidden>
+        <div class="linha" role="group" aria-label="Intensidade da chuva">
+          <button data-chuva="nenhuma" aria-pressed="true">Sem chuva</button>
+          <button data-chuva="leve" aria-pressed="false">Chuva leve</button>
+          <button data-chuva="forte" aria-pressed="false">Chuva forte</button>
+          <button id="btPausa" aria-pressed="false">Pausar</button>
+        </div>
+        <p class="dica">Deixe a chuva forte por um tempo. Depois toque em "Sem chuva" e observe o rio.</p>
+      </section>
+
+      <section id="painelCorte" class="folha" hidden>
+        <div class="cabFolha"><h2>Corte transversal da planície</h2><button id="corteFechar">Fechar</button></div>
+        <canvas id="corte" width="720" height="300" aria-label="Corte transversal do vale com as três alturas da água"></canvas>
+        <p class="dica" id="corteTexto"></p>
+      </section>
+
+      <nav id="barra">
+        <div class="principais">
+          <button id="btDivisor" aria-pressed="false">Ver divisor</button>
+          <button id="btSeguir" aria-pressed="false">Seguir a água</button>
+          <button id="btChuva" aria-pressed="false">Simular chuva</button>
+          <button id="btCorte" aria-pressed="false">Ver corte</button>
+          <button id="btReiniciar">Reiniciar</button>
+        </div>
+        <div class="secundarios">
+          <button id="btVista">Vista superior</button>
+          <button id="btNomes" aria-pressed="true">Esconder nomes</button>
+          <button id="btDesafio">Desafio</button>
+          <button id="btRA" class="ra" hidden>Ver na carteira</button>
+          <button id="btCartao" class="ra">Usar cartão impresso</button>
+        </div>
+        <div class="controlesRA" hidden>
+          <button id="btMover">Mudar de lugar</button>
+          <button id="btGirar">Girar</button>
+          <button id="btMenor">Menor</button>
+          <button id="btMaior">Maior</button>
+          <button id="btSairRA" class="ra">Sair da câmera</button>
+        </div>
+      </nav>
+    </div>
+
+    <p id="mensagem" role="alert" hidden></p>
+    <div id="carregando">Carregando a maquete...</div>
+  </div>
+
+  <noscript>Esta atividade precisa de JavaScript.</noscript>
+  <script>
+    // aviso para quem abriu com dois cliques, ou se o programa não carregar
+    if (location.protocol === 'file:') {
+      document.getElementById('carregando').innerHTML = 'Este arquivo foi aberto com dois cliques e o navegador bloqueia a maquete nesse modo. No computador, use o arquivo <b>ABRIR NO COMPUTADOR.bat</b>. No celular, abra o link publicado (https).';
+    } else {
+      setTimeout(() => { const c = document.getElementById('carregando'); if (c && !c.hidden && !window.maquetePronta) c.textContent = 'A maquete está demorando. Confira a internet e recarregue a página.'; }, 20000);
+    }
+  </script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

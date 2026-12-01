@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desenhar e preparar o cartão da maquete</title>
+</head>
+<body style="font-family:system-ui,sans-serif">
+<p>Desenha o cartão impresso e cria o arquivo de reconhecimento (<code>cartao.mind</code>). Só é preciso usar esta página se o desenho do cartão mudar. Abra pelo servidor local. Nada é enviado para a internet.</p>
+<p><button id="criar">Criar o cartão</button> <span id="situacao"></span></p>
+<p><a id="baixarPng" hidden download="cartao.png">Baixar cartao.png</a> <a id="baixarMind" hidden download="cartao.mind">Baixar cartao.mind</a></p>
+<canvas id="tela" width="800" height="1000" style="max-width:100%;border:1px solid #999"></canvas>
+<script type="module">
+const $ = id => document.getElementById(id);
+const g = $('tela').getContext('2d');
+let s = 20261;
+const sorte = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+const entre = (a, b) => a + (b - a) * sorte();
+const cores = ['#14213d', '#0d5fb3', '#1d6b3a', '#8a5a00', '#a34a08', '#5c8f38', '#2b8fdc', '#5c564e'];
+// fundo com muitos cantos e sem repetição: é o que o celular usa para reconhecer o cartão
+g.fillStyle = '#fbf4e6'; g.fillRect(0, 0, 800, 1000);
+for (let i = 0; i < 900; i++) {
+  const x = entre(0, 800), y = entre(0, 1000), r = entre(7, i < 80 ? 70 : 30), lados = 3 + Math.floor(sorte() * 4);
+  g.beginPath();
+  for (let k = 0; k < lados; k++) { const a = k / lados * 7 + entre(-0.4, 0.4), d = r * entre(0.5, 1.2); g[k ? 'lineTo' : 'moveTo'](x + d * Math.cos(a), y + d * Math.sin(a)); }
+  g.closePath();
+  g.fillStyle = cores[Math.floor(sorte() * cores.length)]; g.globalAlpha = entre(0.45, 0.95);
+  if (sorte() < 0.72) g.fill(); else { g.strokeStyle = g.fillStyle; g.lineWidth = entre(2, 5); g.stroke(); }
+}
+g.globalAlpha = 1;
+// rede de drenagem em forma de folha, no meio do cartão
+const rio = (pts, largura) => { g.lineCap = 'round'; g.lineJoin = 'round'; for (const [cor, extra] of [['#fff', 12], ['#0b57a4', 0]]) { g.strokeStyle = cor; g.lineWidth = largura + extra; g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.stroke(); } };
+rio([[395, 175], [378, 290], [412, 400], [380, 510], [418, 620], [392, 710], [430, 815]], 22);
+for (const [a, b, c] of [[[590, 235], [500, 262], [384, 320]], [[215, 270], [300, 330], [406, 420]], [[640, 410], [520, 445], [390, 530]], [[140, 460], [270, 540], [415, 610]], [[610, 590], [500, 610], [400, 690]], [[205, 660], [300, 690], [405, 750]]]) rio([a, b, c], 12);
+g.setLineDash([24, 16]); g.lineWidth = 9; g.strokeStyle = '#ffd21f'; g.beginPath(); g.ellipse(400, 495, 335, 375, 0, 0, 7); g.stroke(); g.setLineDash([]);
+// faixas de texto
+const faixa = (y, h) => { g.fillStyle = '#fff'; g.fillRect(24, y, 752, h); g.strokeStyle = '#14213d'; g.lineWidth = 6; g.strokeRect(24, y, 752, h); g.fillStyle = '#14213d'; g.textAlign = 'center'; g.textBaseline = 'middle'; };
+faixa(24, 82); g.font = 'bold 46px Arial'; g.fillText('BACIA HIDROGRÁFICA', 400, 67);
+faixa(892, 84); g.font = 'bold 30px Arial'; g.fillText('Cartão da maquete. Esta borda perto de você.', 400, 919); g.font = '24px Arial'; g.fillText('Geografia, 6º ano. Mantenha o cartão plano e inteiro.', 400, 953);
+
+$('criar').addEventListener('click', async () => {
+  $('situacao').textContent = 'Preparando. Pode levar até um minuto.';
+  const { Compiler } = await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js');
+  const imagem = new Image(); imagem.src = $('tela').toDataURL('image/png'); await imagem.decode();
+  const compilador = new Compiler();
+  await compilador.compileImageTargets([imagem], p => { $('situacao').textContent = 'Preparando: ' + Math.round(p) + '%'; });
+  const mind = new Blob([await compilador.exportData()]);
+  const png = await new Promise(ok => $('tela').toBlob(ok, 'image/png'));
+  window.PRONTO = { mind, png };
+  for (const [id, b] of [['baixarPng', png], ['baixarMind', mind]]) { $(id).href = URL.createObjectURL(b); $(id).hidden = false; }
+  $('situacao').textContent = 'Pronto. Baixe os dois arquivos e guarde na pasta cartao.';
+});
+</script>
+</body>
+</html>
