@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Brasil Imperial, 1822 a 1889</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/estilo.css">
+  <script type="importmap">
+  { "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body data-ambiente="inicio">
+  <!-- cena 3D. Sem câmera, esta é a vista explorável na tela (plano B). -->
+  <div id="palco" role="img" aria-label="Linha do tempo do Brasil Imperial em três dimensões, com colagens que se erguem sobre uma base de papel"></div>
+
+  <div id="interface">
+    <section id="inicio">
+      <div class="capa">
+        <p class="selo">História · 8º ano</p>
+        <h1>Brasil Imperial<br><span>1822 a 1889</span></h1>
+        <div class="capa-imagens" aria-hidden="true"><img src="img/pecas/dom-pedro-i.webp" alt=""><img src="img/pecas/herdeiro.webp" alt=""><img src="img/pecas/locomotiva.webp" alt=""></div>
+        <p>Coloque a linha do tempo na sala. Cada acontecimento só abre o próximo depois da sua resposta.</p>
+        <fieldset>
+          <legend>Onde a linha vai ficar?</legend>
+          <label><input type="radio" name="modo" value="carteira" checked> <span><b>Carteira</b> base de cerca de 60 cm, para um grupo</span></label>
+          <label><input type="radio" name="modo" value="chao"> <span><b>Chão da sala</b> base de cerca de 1,8 m, para a turma</span></label>
+        </fieldset>
+        <button id="btRA" class="principal grande">Iniciar em RA</button>
+        <button id="btTela" class="grande">Abrir em 3D na tela, sem câmera</button>
+        <p id="suporte" class="nota" aria-live="polite">Conferindo o aparelho...</p>
+        <p id="retomada" class="nota"></p>
+        <button id="btInicioReiniciar" hidden>Reiniciar atividade</button>
+        <p id="creditos" class="nota"></p>
+      </div>
+    </section>
+
+    <div id="hud" hidden>
+      <header id="topo">
+        <span id="chip"></span><span id="contagem"></span><span id="seloSim" hidden>ENSAIO SEM CÂMERA</span>
+      </header>
+
+      <button id="alvo" hidden><span></span></button>
+      <button id="btSeta" hidden><span id="setaIcone" aria-hidden="true">→</span> Voltar ao acontecimento</button>
+
+      <div id="posicionar" hidden>
+        <p id="instrucao" aria-live="assertive"></p>
+        <button id="btFixar" class="principal grande" hidden>Fixar aqui</button>
+      </div>
+
+      <aside id="balao" hidden aria-live="polite">
+        <div class="cab"><strong id="balaoTitulo"></strong><button id="balaoFechar">Fechar</button></div>
+        <p id="balaoTexto"></p>
+        <button id="balaoReler" hidden>Reler o cartão</button>
+      </aside>
+
+      <div id="rodape">
+        <section id="folha">
+          <div class="cab"><h2 id="tituloFolha"></h2><button id="btRecolher" aria-label="Recolher o painel para ver a linha">Ver a linha</button></div>
+          <div id="corpo"></div>
+        </section>
+        <nav id="barra">
+          <button id="btReabrir" class="principal" hidden>Voltar ao cartão</button>
+          <button id="btCartoes">Cartões</button>
+          <button id="btAjustar">Ajustar</button>
+        </nav>
+      </div>
+
+      <section id="painelAjustar" class="painel" hidden>
+        <div class="cab"><h2>Ajustar a linha</h2><button class="fechar-painel">Fechar</button></div>
+        <div class="grade">
+          <button id="btMenos" aria-label="Diminuir">−</button><output id="valorTamanho"></output><button id="btMais" aria-label="Aumentar">+</button>
+          <button id="btGiraEsq" aria-label="Girar 15 graus para a esquerda">↶</button><output id="valorGiro"></output><button id="btGiraDir" aria-label="Girar 15 graus para a direita">↷</button>
+        </div>
+        <button id="btReposicionar">Reposicionar</button>
+        <button id="btRestaurar">Restaurar tamanho e giro</button>
+        <button id="btVoltar">Voltar ao acontecimento</button>
+        <button id="btSairRA" hidden>Sair da câmera e continuar em 3D</button>
+        <button id="btPedirReinicio" class="perigo">Reiniciar atividade</button>
+        <p class="nota">Ajustar a linha não muda o que já foi desbloqueado.</p>
+      </section>
+
+      <section id="painelLista" class="painel" hidden>
+        <div class="cab"><h2>Cartões</h2><button class="fechar-painel">Fechar</button></div>
+        <ul id="listaCartoes"></ul>
+      </section>
+
+      <section id="inspecao" hidden>
+        <div class="cab"><h2 id="pecaTitulo"></h2><button id="pecaFechar">Fechar inspeção</button></div>
+        <div id="pecaPalco"><div id="peca3d"><img id="pecaFrente" alt="" draggable="false"><img id="pecaVerso" alt="" aria-hidden="true" draggable="false"></div></div>
+        <p id="pecaValores"></p>
+        <div class="linha"><button id="pecaMenos" aria-label="Diminuir a peça">−</button><button id="pecaMais" aria-label="Aumentar a peça">+</button><button id="pecaEsq" aria-label="Girar a peça para a esquerda">↶</button><button id="pecaDir" aria-label="Girar a peça para a direita">↷</button></div>
+        <p class="nota">Arraste a peça com o dedo. Ela é um recorte de ilustração, não um objeto histórico.</p>
+      </section>
+    </div>
+
+    <div id="confirmar" hidden role="alertdialog" aria-labelledby="confirmarTexto">
+      <div>
+        <p id="confirmarTexto"><b>Reiniciar a atividade?</b> Todas as respostas e desbloqueios deste aparelho serão apagados.</p>
+        <div class="linha"><button id="btCancelaReinicio">Cancelar</button><button id="btConfirmaReinicio" class="perigo">Sim, reiniciar</button></div>
+      </div>
+    </div>
+
+    <p id="mensagem" role="status" hidden></p>
+  </div>
+
+  <noscript>Esta atividade precisa de JavaScript.</noscript>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('suporte').innerHTML = '<b>Este arquivo foi aberto com dois cliques e não vai funcionar assim.</b> No computador, use "ABRIR NO COMPUTADOR.bat". No celular, abra o link publicado (https).';
+    } else {
+      setTimeout(() => { if (!window.appPronto) document.getElementById('suporte').textContent = 'A atividade está demorando para carregar. Confira a internet e recarregue a página.'; }, 20000);
+    }
+  </script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
