@@ -1,0 +1,25 @@
+// Gera gabarito-comentado.md a partir do conteúdo da atividade. Uso: node ferramentas/gerar-gabarito.mjs
+import { writeFileSync } from 'node:fs';
+import { TITULO, CENAS, PROBLEMAS, ACOES, CREDITOS_PLANO, ESQUEMA, FONTES, CARTOES_RM, REGIOES, ANOS_CURVAS } from '../js/conteudo.js';
+
+let t = `# Gabarito comentado: ${TITULO}\n\nGerado a partir de \`js/conteudo.js\`. A maquete é um cenário didático fictício.\n`;
+CENAS.forEach((c, i) => {
+  t += `\n## Cena ${i + 1}. ${c.titulo}\n\n**Escala:** ${c.escala === 'rede' ? 'rede de cidades' : c.escala}. **O que observar:** ${c.observar}\n`;
+  if (c.tarefas.length) t += `**Antes de responder:** ${c.tarefas.map(x => x.texto.toLowerCase()).join('; ')}.\n`;
+  c.perguntas.forEach(q => {
+    t += `\n### ${q.texto}\n\n- **Gabarito: ${q.opcoes[0].t}.**\n- **Retorno:** ${q.retorno}\n`;
+    q.opcoes.slice(1).forEach(o => { t += `- Alternativa errada: "${o.t}". Explicação no 1º erro: ${o.erro}\n`; });
+    t += `- **Pista:** ${q.pista}\n- **Retomada (após dois erros):** ${q.retomada.comparacao.join(' / ')} Pergunta: ${q.retomada.pergunta} Gabarito: **${q.retomada.opcoes[0].t}**.\n`;
+  });
+});
+t += `\n## Conselho da cidade: não há plano único\n\nSão ${CREDITOS_PLANO} créditos fictícios. Custos didáticos, sem relação com valores reais.\n\n| Ação | Custo | Problema que responde | Efeito no lugar onde o problema está |\n|---|---|---|---|\n`;
+ACOES.forEach(a => { t += `| ${a.nome} | ${a.custo} | ${PROBLEMAS.find(p => p.id === a.problema).nome} | ${a.locais.find(l => l.atende).efeito} |\n`; });
+t += `\n"Escola e unidade de saúde distantes" não tem ação na lista. Pode ser uma pendência. Com 6 créditos, cabem no máximo duas ações de custo 3, ou uma de 3 e uma de 2, ou duas de 2.\n\n**O programa confere:** três problemas com a evidência vista; cada ação ligada ao problema correspondente e posta onde ele está; orçamento; ação prioritária; pendência marcada; justificativa escrita (ou declaração de que foi oral). **Ele não julga a qualidade do texto.**\n\n**Exemplo de retorno:** "A rede com tratamento atende as ruas destacadas e reduz o lançamento de esgoto no rio. O trajeto longo até a escola continua e pode orientar a próxima decisão."\n\n**Para a discussão:** quem é atendido primeiro? Quem continua esperando? Que evidência sustenta a prioridade? Uma boa resposta compara pelo menos duas necessidades.\n\n## Esquema da síntese\n\n${ESQUEMA.pecas.ind} + ${ESQUEMA.pecas.mec.toLowerCase()} → ${ESQUEMA.pecas.exodo.toLowerCase()} → ${ESQUEMA.pecas.aumento.toLowerCase()} → ${ESQUEMA.pecas.demanda.toLowerCase()}.\n\n- Ramo: ${ESQUEMA.pecas.conurbacao}.\n- Ramo: ${ESQUEMA.pecas.desconc}.\n\nAs duas causas podem ficar em qualquer ordem. O esquema é uma simplificação: o aumento da população urbana tem outros componentes além do êxodo rural.\n\n## Diagnóstico local\n\nNão há gabarito. Observe: o problema é observável; a evidência é algo que se vê ou se pode conferir (não uma opinião); a proposta responde àquele problema; ninguém é exposto.\n\n## Conceitos e datas\n\n`;
+CARTOES_RM.forEach(k => { t += `- **${k.titulo}:** ${k.texto}\n`; });
+t += `\n## Valores do gráfico regional (% urbana, aproximados, lidos no gráfico do capítulo)\n\n| Região | ${ANOS_CURVAS.join(' | ')} |\n|---|${ANOS_CURVAS.map(() => '---').join('|')}|\n`;
+Object.values(REGIOES).forEach(r => { t += `| ${r.nome} | ${r.valores.join(' | ')} |\n`; });
+t += `\n## Fontes e anos\n\n| Dado | Ano | Fonte |\n|---|---|---|\n`;
+FONTES.forEach(f => { t += `| ${f.dado} | ${f.ano} | ${f.url ? `[${f.fonte}](${f.url})` : f.fonte} |\n`; });
+t += `\n### Como foi conferido (01/12/2026)\n- Capítulo 22: as 13 páginas foram lidas como imagem (o PDF não tem texto selecionável).\n- Leis Complementares nº 14/1973 e nº 20/1974: páginas do Planalto lidas. Art. 25, § 3º: trecho lido na Constituição compilada.\n- REGIC 2018: a página do IBGE recusou o acesso automático. A classificação foi confirmada pelos resumos de uma busca que apontou para páginas do IBGE. Abra o link antes de publicar.\n- As séries originais do IBGE citadas pelo capítulo não foram consultadas.\n- O mapa das regiões é um desenho esquemático feito por código, e não a malha oficial do IBGE.\n\n## Divergências no material da turma\n\n1. **Regiões metropolitanas.** O capítulo (p. 138) e o slide 7 dizem que nove foram criadas em 1974. Pela lei, oito foram instituídas em 1973 e a do Rio de Janeiro em 1974. **O exercício 6 dos slides** dá como verdadeira a frase "As primeiras foram criadas em 1974": corrija antes de aplicar.\n2. **Metrópoles nacionais.** O capítulo e os slides citam São Paulo e Rio de Janeiro. Na REGIC 2018, São Paulo é a Grande Metrópole Nacional, e Brasília e Rio de Janeiro são Metrópoles Nacionais. **O exercício 4** (e a frase do slide 7) precisa informar a fonte e o critério.\n3. **Aterro sanitário.** O texto da p. 141 diz que os gases são capturados para não chegarem à atmosfera. A atividade fala em "captação de gases", sem prometer retenção total.\n`;
+writeFileSync(new URL('../gabarito-comentado.md', import.meta.url), t);
+console.log('gabarito-comentado.md gerado');

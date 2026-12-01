@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Urbanização brasileira</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/estilo.css">
+  <script type="importmap">
+  { "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body data-ambiente="inicio">
+  <div id="palco" role="img" aria-label="Maquete fictícia em estilo de arte urbana: campo, cidade, rio, limites municipais, bairros e redes de serviços"></div>
+
+  <div id="interface">
+    <section id="inicio">
+      <div class="capa">
+        <p class="selo">Geografia · 7º ano · grupos de 3 ou 4</p>
+        <h1 id="titulo">Urbanização brasileira</h1>
+        <p id="perguntaCentral" class="central"></p>
+        <fieldset>
+          <legend>Tamanho da maquete na RA</legend>
+          <label><input type="radio" name="modo" value="carteira" checked> <span><b>Carteira</b> cerca de 60 cm</span></label>
+          <label><input type="radio" name="modo" value="chao"> <span><b>Chão da sala</b> cerca de 1,8 m</span></label>
+        </fieldset>
+        <button id="btRA" class="principal grande">Iniciar em RA</button>
+        <button id="btTela" class="grande">Explorar sem câmera</button>
+        <p id="suporte" class="nota" aria-live="polite">Conferindo o aparelho...</p>
+        <p id="retomada" class="nota"></p>
+        <button id="btInicioReiniciar" hidden>Reiniciar atividade</button>
+        <p class="nota"><b>A maquete é um cenário didático fictício.</b> Os gráficos e o mapa nacional mostram dados históricos, com fonte e ano.</p>
+        <p id="creditos" class="nota"></p>
+      </div>
+    </section>
+
+    <div id="hud" hidden>
+      <header id="topo">
+        <span id="chipCena"></span><span id="chipEscala"></span><span id="chipAviso"></span><span id="seloSim" hidden>ENSAIO SEM CÂMERA</span>
+      </header>
+      <div id="etiquetas"></div>
+      <p id="seta" hidden></p>
+      <div id="posicionar" hidden><p id="instrucao" aria-live="assertive"></p><button id="btFixar" class="principal grande" hidden>Fixar aqui</button></div>
+
+      <aside id="balao" hidden aria-live="polite">
+        <div class="cab"><strong id="balaoTitulo"></strong><button id="balaoFechar">Fechar</button></div>
+        <p id="balaoTexto"></p>
+        <div id="balaoBotoes" class="linha"></div>
+      </aside>
+
+      <div id="rodape">
+        <section id="folha">
+          <div class="cab"><h2 id="tituloFolha"></h2><button id="btRecolher">Ver maquete</button></div>
+          <div id="corpo"></div>
+        </section>
+        <button id="btReabrir" class="principal" hidden>Voltar à cena</button>
+        <nav id="barra" aria-label="Comandos da maquete">
+          <div class="comandos">
+            <button id="btGiraEsq" aria-label="Girar para a esquerda"><b>↶</b>Girar</button>
+            <button id="btGiraDir" aria-label="Girar para a direita"><b>↷</b>Girar</button>
+            <button id="btMenos"><b>−</b>Diminuir</button>
+            <button id="btMais2"><b>+</b>Aumentar</button>
+            <button id="btReposicionar"><b>⌖</b>Reposicionar</button>
+            <button id="btVoltar"><b>◎</b>Voltar à cena</button>
+          </div>
+          <div class="comandos menor">
+            <button id="btPausar" aria-pressed="false">Pausar</button><button id="btRepetir">Repetir</button><button id="btEvolucao">Evolução</button><button id="btCenas">Cenas</button><button id="btMais">Mais</button>
+            <output id="valorAjuste"></output>
+          </div>
+        </nav>
+      </div>
+
+      <section id="painel" hidden>
+        <div class="cab"><h2 id="painelTitulo"></h2><button id="painelFechar">Fechar</button></div>
+        <div id="painelCorpo"></div>
+      </section>
+
+      <section id="final" hidden>
+        <div class="folhaFinal">
+          <p class="selo">Plano do grupo</p>
+          <h2>A cidade que queremos planejar</h2>
+          <div id="finalCorpo"></div>
+          <div class="linha naoImprimir"><button id="finalFechar" class="principal">Voltar à maquete</button><button id="finalImprimir">Imprimir ou salvar em PDF</button><button id="finalEditar">Editar o nosso lugar</button></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="confirmar" hidden role="alertdialog" aria-labelledby="confirmarTexto">
+      <div>
+        <p id="confirmarTexto"><b>Reiniciar a atividade?</b> Respostas, planos e croqui deste aparelho serão apagados.</p>
+        <div class="linha"><button id="btCancela">Cancelar</button><button id="btConfirma" class="perigo">Sim, reiniciar</button></div>
+      </div>
+    </div>
+    <p id="mensagem" role="status" hidden></p>
+  </div>
+
+  <noscript>Esta atividade precisa de JavaScript.</noscript>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('suporte').innerHTML = '<b>Aberto com dois cliques, não funciona.</b> No computador, use "ABRIR NO COMPUTADOR.bat". No celular, abra o link publicado (https).';
+    } else {
+      setTimeout(() => { if (!window.appPronto) document.getElementById('suporte').textContent = 'A atividade está demorando. Confira a internet e recarregue a página.'; }, 20000);
+    }
+  </script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
