@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico do Chromebook</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --tinta:#14213d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--tinta); background:#f4f1e8; line-height:1.4; }
+  main { max-width:860px; margin:0 auto; padding:18px 16px 40px; }
+  h1 { margin:0 0 4px; font-size:1.5rem; }
+  .nota { font-size:.9rem; }
+  table { border-collapse:collapse; width:100%; background:#fff; border:2px solid var(--tinta); }
+  td, th { padding:8px 10px; border-bottom:1px solid #ddd6c4; text-align:left; vertical-align:top; }
+  th { background:#ffe38a; }
+  td.ok { color:#0b5b2a; font-weight:700; }
+  td.nao { color:#8a1020; font-weight:700; }
+  td.talvez { color:#7a5400; font-weight:700; }
+  button { min-height:48px; padding:0 18px; border:2px solid var(--tinta); border-radius:8px; background:#ffd21f; color:var(--tinta); font:700 1rem system-ui; cursor:pointer; margin:12px 8px 0 0; }
+  video { max-width:100%; width:360px; border:3px solid var(--tinta); border-radius:8px; margin-top:10px; background:#000; }
+  :focus-visible { outline:4px solid #0a6cd6; outline-offset:2px; }
+  pre { background:#fff; border:2px solid var(--tinta); padding:10px; white-space:pre-wrap; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Diagnóstico do Chromebook</h1>
+  <p class="nota">Abra esta página no Chromebook do colégio, toque em <b>Rodar o diagnóstico</b> e envie uma foto ou captura da tela com o resultado. Nada é enviado para a internet: o teste acontece só neste aparelho.</p>
+  <button id="rodar">Rodar o diagnóstico</button>
+  <button id="webcam">Testar a webcam</button>
+  <button id="copiar">Copiar o resultado</button>
+  <video id="video" playsinline muted hidden></video>
+  <h2>Resultado</h2>
+  <table><thead><tr><th>Teste</th><th>Resultado</th><th>O que significa</th></tr></thead><tbody id="linhas"></tbody></table>
+  <h2>Texto para copiar</h2>
+  <pre id="texto">Ainda não rodou.</pre>
+</main>
+<script>
+  var linhas = document.getElementById('linhas'), texto = document.getElementById('texto'), resumo = [];
+  function linha(nome, valor, classe, sentido) {
+    var tr = document.createElement('tr');
+    [nome, valor, sentido].forEach(function (t, i) { var td = document.createElement(i === 1 ? 'td' : 'td'); td.textContent = t; if (i === 1) td.className = classe || ''; tr.appendChild(td); });
+    linhas.appendChild(tr); resumo.push(nome + ': ' + valor);
+  }
+  async function rodar() {
+    linhas.innerHTML = ''; resumo = [];
+    var ua = navigator.userAgent;
+    linha('Sistema', /CrOS/.test(ua) ? 'ChromeOS (Chromebook)' : /Android/.test(ua) ? 'Android' : /Windows|Mac|Linux/.test(ua) ? 'Computador comum' : 'Outro', '', 'O modo Chromebook liga sozinho no ChromeOS.');
+    linha('Navegador', (ua.match(/Chrom(e|ium)\/[\d.]+/) || ['não identificado'])[0], '', 'Versões novas do Chrome têm mais recursos.');
+    linha('Tela', screen.width + ' x ' + screen.height + ' (janela ' + innerWidth + ' x ' + innerHeight + ', escala ' + devicePixelRatio + ')', '', 'As atividades foram testadas em 1366 x 650.');
+    linha('Memória (aprox.)', navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'não informada', '', 'Com 4 GB ou menos, as cenas 3D precisam ser leves.');
+    linha('Núcleos do processador', String(navigator.hardwareConcurrency || 'não informado'), '', '');
+    linha('Toque', ('ontouchstart' in window || navigator.maxTouchPoints > 0) ? 'sim (' + navigator.maxTouchPoints + ' pontos)' : 'não', '', 'Telas sensíveis ao toque permitem girar com o dedo.');
+    var c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+    var placa = 'sem WebGL'; if (gl) { var e = gl.getExtension('WEBGL_debug_renderer_info'); placa = (gl.getParameter(gl.VERSION)) + (e ? ' | ' + gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''); }
+    linha('Gráficos 3D (WebGL)', gl ? placa : 'NÃO disponível', gl ? 'ok' : 'nao', gl ? 'As maquetes 3D podem rodar.' : 'Sem isso, as maquetes não abrem.');
+    linha('Contexto seguro (https)', window.isSecureContext ? 'sim' : 'NÃO', window.isSecureContext ? 'ok' : 'nao', 'A câmera só funciona em https ou localhost.');
+    var xr = 'navigator.xr não existe', cx = 'nao', sx = 'Sem WebXR, a RA de superfície do celular não funciona neste aparelho.';
+    if (navigator.xr) {
+      try {
+        var ar = await navigator.xr.isSessionSupported('immersive-ar');
+        var vr = await navigator.xr.isSessionSupported('immersive-vr');
+        xr = 'immersive-ar: ' + (ar ? 'SIM' : 'não') + ' | immersive-vr: ' + (vr ? 'SIM' : 'não'); cx = ar ? 'ok' : 'nao';
+        sx = ar ? 'A RA de superfície (chão ou mesa) pode funcionar neste Chromebook.' : 'A RA de superfície não funciona. Será usada a RA de câmera fixa ou a vista 3D.';
+      } catch (err) { xr = 'erro: ' + err.name; cx = 'talvez'; }
+    }
+    linha('RA de superfície (WebXR)', xr, cx, sx);
+    var cam = 'não disponível', cc = 'nao';
+    if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+      try { var d = (await navigator.mediaDevices.enumerateDevices()).filter(function (x) { return x.kind === 'videoinput'; }); cam = d.length ? d.length + ' câmera(s) encontrada(s)' : 'nenhuma câmera'; cc = d.length ? 'ok' : 'nao'; } catch (err) { cam = 'erro: ' + err.name; }
+    }
+    linha('Câmera', cam, cc, 'Necessária para a RA de câmera fixa. A permissão é pedida ao testar a webcam.');
+    linha('Tela cheia', document.fullscreenEnabled ? 'permitida' : 'bloqueada', document.fullscreenEnabled ? 'ok' : 'talvez', '');
+    linha('Fala do navegador (Ouvir)', 'speechSynthesis' in window ? 'existe' : 'não existe', 'speechSynthesis' in window ? 'ok' : 'talvez', 'Serve de reserva quando o arquivo de voz não carrega.');
+    var t0 = performance.now(), s = 0; for (var i = 0; i < 4e6; i++) s += Math.sqrt(i); var ms = Math.round(performance.now() - t0);
+    linha('Velocidade do processador (teste curto)', ms + ' ms', ms < 40 ? 'ok' : ms < 120 ? 'talvez' : 'nao', 'Menor é melhor. Em computador comum costuma ficar abaixo de 20 ms.');
+    texto.textContent = resumo.join('\n');
+  }
+  var video = document.getElementById('video'), fluxo = null;
+  document.getElementById('webcam').addEventListener('click', async function () {
+    if (fluxo) { fluxo.getTracks().forEach(function (t) { t.stop(); }); fluxo = null; video.hidden = true; return; }
+    try {
+      fluxo = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      video.srcObject = fluxo; video.hidden = false; await video.play();
+      var cfg = fluxo.getVideoTracks()[0].getSettings();
+      linha('Teste da webcam', 'funcionou: ' + cfg.width + ' x ' + cfg.height + (cfg.facingMode ? ' (' + cfg.facingMode + ')' : ''), 'ok', 'Toque em "Testar a webcam" de novo para desligar.');
+      texto.textContent = resumo.join('\n');
+    } catch (err) { linha('Teste da webcam', 'falhou: ' + err.name, 'nao', 'Verifique a permissão da câmera e se a administração do colégio a bloqueou.'); texto.textContent = resumo.join('\n'); }
+  });
+  document.getElementById('rodar').addEventListener('click', rodar);
+  document.getElementById('copiar').addEventListener('click', function () { if (navigator.clipboard) navigator.clipboard.writeText(texto.textContent).catch(function () {}); });
+</script>
+</body>
+</html>
