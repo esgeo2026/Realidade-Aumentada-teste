@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atividades para Chromebook</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --tinta:#14213d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--tinta); background:#f4f1e8; line-height:1.4; }
+  main { max-width:1100px; margin:0 auto; padding:20px 18px 40px; }
+  h1 { margin:0 0 4px; font-size:1.7rem; }
+  h2 { font-size:1.1rem; margin:22px 0 8px; }
+  .atividades { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:14px; }
+  .cartao { display:flex; flex-direction:column; background:#fff; border:2px solid var(--tinta); border-top:12px solid var(--cor); border-radius:12px; padding:12px 14px 14px; }
+  .cartao small { font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+  .cartao h3 { margin:4px 0 6px; font-size:1.2rem; }
+  .cartao p { margin:0 0 12px; flex:1; }
+  .abrir, button { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 18px; border:2px solid var(--tinta); border-radius:8px; background:#ffd21f; color:var(--tinta); font:700 1rem inherit; font-family:inherit; text-decoration:none; cursor:pointer; }
+  .abrir:hover, button:hover { filter:brightness(.95); }
+  :focus-visible { outline:4px solid #0a6cd6; outline-offset:2px; }
+  .caixa { background:#fff; border:2px solid var(--tinta); border-radius:12px; padding:12px 16px; }
+  table { border-collapse:collapse; width:100%; max-width:560px; }
+  td { padding:4px 10px 4px 0; vertical-align:top; border-bottom:1px solid #ddd6c4; }
+  td:first-child { font-weight:700; white-space:nowrap; }
+  button.perigo { background:#fdecec; border-color:#9c1c32; color:#7a1023; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Atividades para Chromebook</h1>
+  <p>Escolha o seu ano. As atividades abrem em 3D na tela, para usar com mouse, toque ou teclado.</p>
+
+  <div class="atividades">
+    <article class="cartao" style="--cor:#0d5fb3">
+      <small>6º ano · Geografia</small><h3>Tipos de mar</h3>
+      <p>Na tela inicial, escolha <b>Usar sem câmera</b>.</p>
+      <a class="abrir" href="../parte2-tipos-de-mar/">Abrir Tipos de mar</a>
+    </article>
+    <article class="cartao" style="--cor:#17783f">
+      <small>6º ano · Geografia</small><h3>Bacia hidrográfica</h3>
+      <p>A maquete já abre em 3D.</p>
+      <a class="abrir" href="../parte3-bacia-hidrografica/?chromebook=1">Abrir a Bacia</a>
+    </article>
+    <article class="cartao" style="--cor:#c2185b">
+      <small>7º ano · Geografia</small><h3>Urbanização brasileira</h3>
+      <p>Toque em <b>Começar neste Chromebook</b>.</p>
+      <a class="abrir" href="../parte5-urbanizacao-brasileira/?chromebook=1">Abrir a Urbanização</a>
+    </article>
+    <article class="cartao" style="--cor:#6b2c91">
+      <small>8º ano · História</small><h3>Brasil Imperial, 1822 a 1889</h3>
+      <p>Toque em <b>Começar neste Chromebook</b>.</p>
+      <a class="abrir" href="../parte4-linha-do-tempo-imperio/?chromebook=1">Abrir o Brasil Imperial</a>
+    </article>
+  </div>
+
+  <h2>Mouse e teclado (Bacia, Urbanização e Brasil Imperial)</h2>
+  <div class="caixa">
+    <table>
+      <tr><td>Arrastar</td><td>gira a maquete</td></tr>
+      <tr><td>Roda ou dois dedos</td><td>aproxima e afasta</td></tr>
+      <tr><td>Setas</td><td>giram e inclinam a visão</td></tr>
+      <tr><td>Teclas + e −</td><td>aproximam e afastam</td></tr>
+      <tr><td>Tecla 0</td><td>volta à visão inicial</td></tr>
+      <tr><td>Tab e Enter</td><td>escolhem e acionam botões</td></tr>
+      <tr><td>Tecla F</td><td>tela cheia</td></tr>
+    </table>
+    <p>Enquanto você escreve em um campo, o teclado não move a maquete.</p>
+  </div>
+
+  <h2>Professor: antes de passar o aparelho a outro aluno</h2>
+  <div class="caixa">
+    <p>A Urbanização e o Brasil Imperial guardam o progresso neste navegador. O botão abaixo apaga o progresso das duas neste aparelho. Feche antes as outras abas dessas atividades.</p>
+    <button class="perigo" id="apagar">Apagar o progresso neste aparelho</button>
+    <p id="resultado" role="status"></p>
+  </div>
+</main>
+<script>
+  document.getElementById('apagar').addEventListener('click', function () {
+    if (!confirm('Apagar todo o progresso da Urbanização e do Brasil Imperial neste aparelho?')) return;
+    var saida = document.getElementById('resultado');
+    try {
+      localStorage.removeItem('ra-urbanizacao-v1');
+      localStorage.removeItem('ra-brasil-imperial-v1');
+      saida.textContent = 'Pronto. O progresso foi apagado neste aparelho.';
+    } catch (e) { saida.textContent = 'Não consegui apagar neste navegador. Use "Reiniciar atividade" dentro de cada uma.'; }
+  });
+</script>
+</body>
+</html>

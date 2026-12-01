@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { ligarChromebook } from './chromebook.js';
 import { novoEstado, avancar, pesos, fundura, nomeDoNivel, leitura } from './simulacao.js';
 import { CONCEITO, ROTULOS, GOTA, TEXTO_DIVISOR, TEXTO_CORTE, DESAFIO, AVISO, CREDITOS } from './conteudo.js';
 
@@ -817,5 +818,6 @@ document.title = 'RA - Bacia hidrográfica (6º ano)';
 console.info(CONCEITO);
 // o conceito principal aparece ao abrir
 setTimeout(() => { if (!painel && !desafio) abrirInfo('O que é uma bacia hidrográfica?', `<p>${CONCEITO}</p><p>Gire a maquete com o dedo e toque nos nomes. <small>${CREDITOS}</small></p>`); }, 700);
+ligarChromebook({ camera, orbita, ativo: () => modo === 'tela' && !!dados, parar: () => { voo = null; }, recentrar: () => enquadrar('perspectiva'), esconder: ['#btRA'] });
 // usado apenas nos testes do computador
 window.bacia = { renderer, passoGota: s => { for (let i = 0; i < s * 10; i++) { relogio += 0.1; animarGota(0.1); } return gota && { fim: gota.fim, fora: gota.fora, pos: bolinha.position.toArray() }; }, get estado() { return estado; }, get dados() { return dados; }, pecas, maquete, camera, orbita, avancar: s => { avancar(estado, s); aplicarAgua(); atualizarIndicadores(); desenharCorte(); } };

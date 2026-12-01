@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TITULO, PERGUNTA_CENTRAL, AVISO_MAQUETE, ESCALAS, ETAPAS, CENAS, CARTOES_RM, REGIOES, FONTE_BARRAS, FONTE_CURVAS, PROBLEMAS, ACOES, CREDITOS_PLANO, ESQUEMA, FONTES, CREDITOS } from './conteudo.js';
+import { ligarChromebook } from './chromebook.js';
 import * as E from './estado.js';
 import * as A from './ancora.js';
 import { criarMaquete } from './maquete.js';
@@ -762,6 +763,8 @@ $('titulo').textContent = TITULO; document.title = TITULO;
 $('perguntaCentral').textContent = PERGUNTA_CENTRAL;
 $('creditos').textContent = CREDITOS;
 uiNova(); textoInicio();
+ligarChromebook({ camera, orbita, ativo: () => ambiente === 'tela', parar: () => { voo = null; }, recentrar: () => enquadrar(false),
+  esconder: ['#btRA', '#inicio fieldset', '#suporte', '#btReposicionar'], principal: '#btTela', rotulo: 'Começar neste Chromebook' });
 window.appPronto = true;
 window.cidade = { get progresso() { return p; }, get passo() { return passo; }, get cena() { return atual().id; }, get ambiente() { return ambiente; }, get ui() { return ui; }, ancora, maquete, camera, renderer, cena3d, vista: vistaAtual,
   adiantar(s) { for (let i = 0; i < s * 20; i++) maquete.animar(0.05); } };

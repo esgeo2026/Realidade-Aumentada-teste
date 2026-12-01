@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { PERIODOS, CARTOES, CONEXOES, CONTORNO_BRASIL, LUGARES, AVISOS, CREDITOS, TITULO } from './conteudo.js';
+import { ligarChromebook } from './chromebook.js';
 import * as E from './estado.js';
 import * as A from './ancora.js';
 import { criarMaquete, POSICOES, projetar } from './maquete.js';
@@ -579,6 +580,8 @@ document.title = TITULO;
 $('creditos').textContent = CREDITOS + ' ' + AVISOS.colagens;
 textoInicio();
 window.appPronto = true;
+ligarChromebook({ camera, orbita, ativo: () => ambiente === 'tela', parar: () => { voo = null; }, recentrar: () => enquadrar(false),
+  esconder: ['#btRA', '#inicio fieldset', '#suporte', '#btReposicionar'], principal: '#btTela', rotulo: 'Começar neste Chromebook' });
 // usado apenas nos testes do computador
 window.linha = { get progresso() { return progresso; }, ancora, maquete, camera, get passo() { return passo; }, get foco() { return foco; }, get ambiente() { return ambiente; }, renderer, peca, cena,
   adiantar(s) { for (let i = 0; i < s * 20; i++) maquete.animar(0.05); } };
