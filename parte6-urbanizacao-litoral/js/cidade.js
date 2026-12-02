@@ -278,6 +278,7 @@ export function criarCidade() {
     escalaBrilhos(s) { brilhos.forEach(b => { b.m.size = b.tam * s; }); },
     segurarPonte(sim) { segurar = sim; },
     get ponteAberta() { return abertura > 0.5; },
+    get ponteFechada() { return abertura < 0.01; },
     moto: vida.moto, destacarMoto: vida.destacarMoto,
     pontos: {
       torre: [TORRE[0], 2.95, TORRE[2]], via: [-3.4, Y_VIA + 0.25, Z_VIA], ponte: [(CANAL[0] + CANAL[1]) / 2, 0.55, Z_PONTE],

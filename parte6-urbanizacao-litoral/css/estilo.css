@@ -9,7 +9,9 @@ body.noite #palco { background:linear-gradient(#150f3a, #4b2a73 38%, #b0508a 62%
 #palco canvas { display:block; position:relative; z-index:1; }
 /* RA: véu entre o vídeo e a maquete para as luzes aparecerem */
 body.ra #palco, body.ra.noite #palco { background:#111; }
-body.ra #btCamera { display:none; }
+body.ra #btCamera, body.ra #btMesa { display:none; }
+/* RA na mesa (celular): quem mostra a imagem é o próprio sistema */
+body.xr, body.xr #palco { background:transparent !important; }
 body.ra.noite #palco::after { content:""; position:absolute; inset:0; z-index:0; background:rgba(28,12,70,.5); pointer-events:none; }
 
 #interface { position:fixed; inset:0; z-index:2; pointer-events:none; }
@@ -66,3 +68,20 @@ button.moradia[aria-pressed="true"] { background:var(--tinta); color:#ffb38a; }
 #barra { display:flex; flex-direction:column; gap:6px; }
 #nomes .nome.desafios { border-color:#8a4b00; background:#ffe36e; }
 #nomes .nome.desafios.visto, #nomes .nome.moradia.visto { background:#bff3e4; }
+
+/* celular em RA: menos texto e botões mais baixos, para sobrar imagem */
+@media (max-width:700px), (max-height:500px) {
+  body.ra #topo p:not(#medida) { display:none; }
+  body.ra #topo { width:auto; }
+  body.ra #barra button { min-height:42px; padding:5px 8px; font-size:.84rem; }
+}
+/* celular deitado: painel estreito ao lado da cidade */
+@media (max-height:500px) {
+  #base { width:min(340px, 46vw); }
+  #topo { width:min(300px, 40vw); padding:6px 10px; }
+  #topo p { font-size:.74rem; }
+  #barra button { min-height:40px; padding:4px 8px; font-size:.84rem; }
+}
+
+/* na RA do celular o aviso fica no alto, fora da cidade */
+@media (max-width:700px) { body.ra #mensagem { top:62px; bottom:auto; font-size:.84rem; } }

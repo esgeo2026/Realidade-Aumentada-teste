@@ -2,13 +2,14 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { criarCidade } from './cidade.js';
 import { ligarCameraCidade } from './camera-cidade.js';
+import { ligarMesaCelular } from './mesa-celular.js';
 import { ligarChromebook, modoChromebook } from './chromebook.js';
 import { TEMAS, LEITURA } from './conteudo.js';
 
 const $ = id => document.getElementById(id);
 const parametros = new URLSearchParams(location.search);
 const palco = $('palco');
-const proporcao = () => (modoChromebook() ? 1 : Math.min(devicePixelRatio, 2));
+const proporcao = () => (modoChromebook() ? 1 : Math.min(devicePixelRatio, 1.5));
 
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
@@ -29,9 +30,11 @@ const orbita = new OrbitControls(camera, renderer.domElement);
 orbita.enableDamping = true; orbita.enablePan = false; orbita.maxPolarAngle = 1.45; orbita.minDistance = 2; orbita.maxDistance = 26;
 function enquadrar() {
   camera.aspect = innerWidth / innerHeight; camera.fov = 38; camera.updateProjectionMatrix();
-  const d = 14 * Math.max(1, 1.5 / camera.aspect);
-  orbita.target.set(-1.0, -0.35, 1.0); orbita.maxDistance = d * 1.8;
-  camera.position.set(0.12, 0.46, 0.88).normalize().multiplyScalar(d).add(orbita.target);
+  const emPe = camera.aspect < 0.8;
+  const d = emPe ? 12.5 / Math.max(0.45, camera.aspect) * 0.9 : 14 * Math.max(1, 1.5 / camera.aspect);
+  if (emPe) orbita.target.set(-1.4, -0.4, 0.2); else orbita.target.set(-1.0, -0.35, 1.0);
+  orbita.maxDistance = d * 1.8;
+  camera.position.set(...(emPe ? [0.8, 0.66, 0.36] : [0.12, 0.46, 0.88])).normalize().multiplyScalar(d).add(orbita.target);
   orbita.update();
 }
 enquadrar();
@@ -104,7 +107,8 @@ function posicionarNomes(visivel) {
   const postos = [];
   naTela.sort((p, q) => q.y - p.y);
   for (const p of naTela) {
-    const l = p.n.el.offsetWidth, a = p.n.el.offsetHeight;
+    p.n.l ||= p.n.el.offsetWidth; p.n.a ||= p.n.el.offsetHeight;
+    const l = p.n.l, a = p.n.a;
     p.x = Math.max(l / 2 + 4, Math.min(innerWidth - l / 2 - 4, p.x));
     for (let volta = 0; volta < postos.length; volta++) {
       const o = postos.find(o => Math.abs(o.x - p.x) < (o.l + l) / 2 + 4 && p.y > o.y - o.a - 4 && p.y - a < o.y + 4);
@@ -127,23 +131,40 @@ function avisar(texto, ms = 5000) {
 // ---------------- RA com a câmera parada ----------------
 let modo = 'tela';
 if (parametros.get('camera') === 'simulada') await import('../ferramentas/camera-simulada.js');
-function modoRA(sim) {
-  modo = sim ? 'fixa' : 'tela'; orbita.enabled = !sim; voo = null; fechar();
+function modoRA(sim, qual = 'fixa') {
+  modo = sim ? qual : 'tela'; orbita.enabled = !sim; voo = null; fechar();
   document.body.classList.toggle('ra', sim);
+  document.body.classList.toggle('xr', sim && qual === 'mesa');
   document.querySelector('.controlesRA').hidden = !sim;
+  $('btReajustar').hidden = qual !== 'fixa';
+  $('btFixar').hidden = $('btMover').hidden = true;
 }
 const fixa = ligarCameraCidade({
   renderer, camera, cena, mesa, base: cidade.base, palco, $, avisar, proporcao,
   aoEntrar: () => modoRA(true),
-  aoSair: () => { modoRA(false); renderer.setSize(innerWidth, innerHeight); enquadrar(); },
+  aoSair: voltarParaTela,
 });
-$('btGirar').addEventListener('click', () => fixa?.girar(1));
-$('btMenor').addEventListener('click', () => fixa?.tamanho(-1));
-$('btMaior').addEventListener('click', () => fixa?.tamanho(1));
-$('btSairRA').addEventListener('click', () => fixa?.sair());
+function voltarParaTela() { modoRA(false); renderer.setSize(innerWidth, innerHeight); enquadrar(); }
+const naMesa = ligarMesaCelular({
+  renderer, camera, cena, mesa, base: cidade.base, $, avisar, simular: parametros.get('simular') === '1',
+  aoEntrar: () => modoRA(true, 'mesa'),
+  aoSair: voltarParaTela,
+});
+const raAtual = () => (modo === 'mesa' ? naMesa : modo === 'fixa' ? fixa : null);
+$('btGirar').addEventListener('click', () => raAtual()?.girar(1));
+$('btMenor').addEventListener('click', () => raAtual()?.tamanho(-1));
+$('btMaior').addEventListener('click', () => raAtual()?.tamanho(1));
+$('btSairRA').addEventListener('click', () => raAtual()?.sair());
 
 ligarChromebook({ camera, orbita, ativo: () => modo === 'tela', recentrar: visaoGeral, parar: () => { voo = null; } });
-addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); if (modo === 'tela') { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); } });
+addEventListener('resize', () => {
+  nomes.forEach(n => { n.l = n.a = 0; });
+  if (renderer.xr.isPresenting) return;
+  renderer.setSize(innerWidth, innerHeight);
+  if (modo === 'tela') { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+});
+// ao girar o celular, a vista geral é refeita
+matchMedia('(orientation: portrait)').addEventListener('change', () => { if (modo === 'tela') setTimeout(visaoGeral, 200); });
 
 // ---------------- medição (abrir com ?medir=1) ----------------
 const medir = parametros.get('medir') === '1';
@@ -154,10 +175,10 @@ $('medida').hidden = !medir;
 const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const relogio = new THREE.Clock(), escala = new THREE.Vector3(), passo = new THREE.Vector3();
 cidade.atualizar(0);
-renderer.setAnimationLoop(() => {
+renderer.setAnimationLoop((agoraXR, frame) => {
   const dt = Math.min(relogio.getDelta(), 0.05);
   if (noite !== noiteAlvo) { noite += Math.max(-dt * 0.8, Math.min(dt * 0.8, noiteAlvo - noite)); iluminar(noite); }
-  cidade.atualizar(parado && !segurando ? 0 : dt);
+  cidade.atualizar(parado && !segurando && cidade.ponteFechada ? 0 : dt);
   if (modo === 'tela') {
     if (voo) {
       if (voo.id === 'inseguranca') voo.alvo.set(cidade.moto.position.x, 0.12, cidade.moto.position.z);
@@ -168,11 +189,13 @@ renderer.setAnimationLoop(() => {
     }
     orbita.update();
   }
+  if (modo === 'mesa') naMesa.quadro(frame);
   cena.updateMatrixWorld();
   cidade.escalaBrilhos(cidade.grupo.getWorldScale(escala).x);
-  const noAmbiente = modo === 'tela' || (fixa.visivel && !fixa.calibrando);
-  posicionarNomes(noAmbiente);
   renderer.render(cena, camera);
+  // depois de desenhar: na RA do celular a posição da câmera só é conhecida aqui
+  const noAmbiente = modo === 'tela' || (modo === 'mesa' ? naMesa.visivel : fixa.visivel && !fixa.calibrando);
+  posicionarNomes(noAmbiente);
   if (medir) {
     quadros++; const agora = performance.now();
     if (agora - desde > 2000) {

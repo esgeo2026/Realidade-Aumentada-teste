@@ -2,6 +2,7 @@
 // Sem cartão impresso. Não acompanha o movimento do aparelho nem esconde a maquete atrás de pessoas ou objetos.
 import * as THREE from 'three';
 import { abrirCameraFixa, suportaCamera, LIMITES } from './ra-camera-fixa.js';
+import { modoChromebook } from './chromebook.js';
 
 const FOLGA = 0.036; // mesma folga que o módulo usa entre a base e o plano
 
@@ -11,6 +12,7 @@ export function ligarCameraCidade({ renderer, camera, cena, mesa, base, palco, $
   botao.hidden = false;
   let api = null, envoltorio = null, abrindo = false, toque = null;
   const painel = $('painelCamera'), corpo = $('camCorpo');
+  const aparelho = modoChromebook() ? 'Chromebook' : 'celular', onde = modoChromebook() ? 'carteira' : 'mesa';
 
   // põe a maquete em um grupo de largura 1, com a base no plano da mesa
   function embrulhar() {
@@ -49,7 +51,7 @@ export function ligarCameraCidade({ renderer, camera, cena, mesa, base, palco, $
       const lista = await api.cameras(), atual = api.cameraAtual()?.deviceId;
       if (!api || api.passoAtual !== 1) return;
       corpo.textContent = '';
-      corpo.append(criar('p', 'Apoie o Chromebook e não mexa mais nele. Escolha a câmera que mostra a carteira.'));
+      corpo.append(criar('p', `Apoie o ${aparelho} e não mexa mais nele. Escolha a câmera que mostra a ${onde}.`));
       const cams = linha(...lista.map((c, i) => botaoDe(c.rotulo || 'Câmera ' + (i + 1), async () => { if (await api.usarCamera(c.deviceId)) mostrarPasso(1); }, c.deviceId === atual)));
       cams.classList.add('coluna');
       corpo.append(cams,
@@ -58,7 +60,7 @@ export function ligarCameraCidade({ renderer, camera, cena, mesa, base, palco, $
         linha(botaoDe('Sair da câmera', sair), botaoDe('Próximo', () => mostrarPasso(2))));
     } else if (n === 2) {
       $('camTitulo').textContent = 'Passo 2 de 3: alinhe a grade';
-      corpo.append(criar('p', 'Ajuste até a grade parecer deitada sobre a carteira.'),
+      corpo.append(criar('p', `Ajuste até a grade parecer deitada sobre a ${onde}.`),
         controle('Altura da câmera', 'altura', LIMITES.altura, 0.05), controle('Inclinação', 'inclinacao', LIMITES.inclinacao, 1),
         controle('Abertura da lente', 'fov', LIMITES.fov, 1), controle('Nível', 'nivel', LIMITES.nivel, 0.5),
         linha(botaoDe('Voltar', () => mostrarPasso(1)), botaoDe('Próximo', () => mostrarPasso(3))));
@@ -98,7 +100,7 @@ export function ligarCameraCidade({ renderer, camera, cena, mesa, base, palco, $
   palco.addEventListener('pointerdown', e => { toque = [e.clientX, e.clientY]; });
   palco.addEventListener('pointerup', e => {
     if (api && api.passoAtual === 3 && toque && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) < 10) {
-      if (!api.poserNoPonto(e.clientX, e.clientY)) avisar('Toque mais abaixo, sobre a carteira.', 4000);
+      if (!api.poserNoPonto(e.clientX, e.clientY)) avisar(`Toque mais abaixo, sobre a ${onde}.`, 4000);
     }
   });
 
