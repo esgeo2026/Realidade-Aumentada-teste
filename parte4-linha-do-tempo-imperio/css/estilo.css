@@ -125,3 +125,17 @@ body.colocando #folha, body.colocando #btReabrir, body.colocando #btCartoes, bod
   #posicionar, #balao { right:460px; }
   .painel { left:auto; right:8px; width:440px; }
 }
+
+/* celular deitado: a folha vai para o lado e a linha fica visível */
+@media (orientation:landscape) and (max-height:520px) and (max-width:899px) {
+  #rodape { left:auto; width:52vw; top:0; justify-content:flex-end; padding:6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) 0; }
+  #folha { min-height:0; max-height:calc(100dvh - 66px); }
+  #topo { right:52vw; }
+  #posicionar, #balao { right:calc(52vw + 6px); }
+  #btSeta { left:24vw; }
+  .painel { left:auto; right:8px; width:52vw; max-height:calc(100dvh - 76px); }
+}
+@media (orientation:landscape) and (max-height:520px) {
+  #folha { max-height:calc(100dvh - 66px); }
+  #corpo { font-size:.92rem; }
+}

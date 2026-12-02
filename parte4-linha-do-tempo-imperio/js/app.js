@@ -63,6 +63,9 @@ function voarPara(alvo, posicao, imediato) {
   voo = { t: 0, a0: orbita.target.clone(), p0: camera.position.clone(), a1: alvo, p1: posicao };
 }
 orbita.addEventListener('start', () => { voo = null; });
+// folha ao lado da maquete: tela larga ou celular deitado (mesma condição do CSS)
+const folhaAoLado = () => matchMedia('(orientation:landscape) and (min-width:900px), (orientation:landscape) and (max-height:520px)').matches;
+const larguraLado = () => $('rodape').offsetWidth || 440;
 function enquadrar(imediato) {
   if (ambiente !== 'tela') return;
   const L = A.TAMANHOS[ancora.modo].base; // o enquadramento não muda com − e +, para o tamanho ser percebido
@@ -70,9 +73,9 @@ function enquadrar(imediato) {
   if (passo === 'abertura') { const p = PERIODOS[E.periodoAtivo(progresso, CARTOES)]; x = (p.de + p.ate) / 2; largura = Math.max(0.36, p.ate - p.de + 0.05); alto = 0.05; }
   else if (passo !== 'completa') { x = Math.max(-0.37, Math.min(0.37, POSICOES[indice(foco)])); largura = cartao(foco).cenaExtra ? 0.42 : 0.31; alto = 0.122; }
   const aberto = $('folha').hidden ? 0 : Math.min(innerHeight * 0.6, $('folha').offsetHeight);
-  const lado = innerWidth >= 900 && innerWidth > innerHeight;
+  const lado = folhaAoLado();
   const livreH = Math.max(0.3, (innerHeight - $('topo').offsetHeight - (lado ? 80 : aberto + 70)) / innerHeight);
-  const livreW = lado ? (innerWidth - 440) / innerHeight : innerWidth / innerHeight;
+  const livreW = lado ? (innerWidth - larguraLado()) / innerHeight : innerWidth / innerHeight;
   const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const dist = Math.max(largura / 2 / (t * livreW), 0.19 / (t * livreH)) * L * (passo === 'completa' ? 0.92 : 1);
   maquete.grupo.updateMatrixWorld();
@@ -83,9 +86,9 @@ function enquadrar(imediato) {
 function centrarImagem() {
   // desloca a imagem para a parte da tela que a folha de texto não cobre
   if (ambiente === 'ra') return;
-  const lado = innerWidth >= 900 && innerWidth > innerHeight;
+  const lado = folhaAoLado();
   const baixo = $('folha').hidden ? 60 : Math.min(innerHeight * 0.66, $('folha').offsetHeight + 60);
-  const x = lado ? 210 : 0, y = lado ? 0 : (baixo - $('topo').offsetHeight) / 2;
+  const x = lado ? Math.round(larguraLado() / 2) - 10 : 0, y = lado ? 0 : (baixo - $('topo').offsetHeight) / 2;
   if (ambiente === 'sim') camera.clearViewOffset(); else camera.setViewOffset(innerWidth, innerHeight, x, y, innerWidth, innerHeight);
 }
 addEventListener('resize', () => {
@@ -537,7 +540,7 @@ function posicionarGuias(dt) {
   if (p) {
     p.project(cam);
     const x = (p.x + 1) / 2 * innerWidth, y = (1 - p.y) / 2 * innerHeight;
-    const topoFolha = $('folha').hidden || (innerWidth >= 900 && innerWidth > innerHeight) ? innerHeight : $('folha').getBoundingClientRect().top;
+    const topoFolha = $('folha').hidden || folhaAoLado() ? innerHeight : $('folha').getBoundingClientRect().top;
     visivel = p.z < 1 && x > 20 && x < innerWidth - 20 && y > $('topo').getBoundingClientRect().bottom && y < topoFolha - 8;
     if (visivel) alvo.style.transform = `translate(${Math.round(x - 24)}px, ${Math.round(y - 24)}px)`;
   }

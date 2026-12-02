@@ -8,20 +8,35 @@
 <style>
   :root { --tinta:#14213d; }
   * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--tinta); background:#f4f1e8; line-height:1.4; }
-  main { max-width:860px; margin:0 auto; padding:18px 16px 40px; }
+  main { max-width:1100px; margin:0 auto; padding:14px 16px 40px; }
   h1 { margin:0 0 4px; font-size:1.5rem; }
-  .nota { font-size:.9rem; }
+  h2 { margin:18px 0 6px; font-size:1.2rem; }
+  .nota { font-size:.9rem; margin:4px 0; }
   table { border-collapse:collapse; width:100%; background:#fff; border:2px solid var(--tinta); }
-  td, th { padding:8px 10px; border-bottom:1px solid #ddd6c4; text-align:left; vertical-align:top; }
+  td, th { padding:8px 10px; border-bottom:1px solid #ddd6c4; text-align:left; vertical-align:top; overflow-wrap:anywhere; }
   th { background:#ffe38a; }
   td.ok { color:#0b5b2a; font-weight:700; }
   td.nao { color:#8a1020; font-weight:700; }
   td.talvez { color:#7a5400; font-weight:700; }
-  button { min-height:48px; padding:0 18px; border:2px solid var(--tinta); border-radius:8px; background:#ffd21f; color:var(--tinta); font:700 1rem system-ui; cursor:pointer; margin:12px 8px 0 0; }
-  video { max-width:100%; width:360px; border:3px solid var(--tinta); border-radius:8px; margin-top:10px; background:#000; }
+  button { min-height:48px; min-width:48px; padding:0 18px; border:2px solid var(--tinta); border-radius:8px; background:#ffd21f; color:var(--tinta); font:700 1rem system-ui; cursor:pointer; margin:10px 8px 0 0; }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  button.sec { background:#fff; }
+  button.sim { background:#b9e8c3; }
+  .grade { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-items:start; }
+  @media (min-width:800px) { .grade { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+  .cam { background:#fff; border:2px solid var(--tinta); border-radius:8px; padding:8px 12px 12px; margin:8px 0 0; }
+  .cam.ativa { border-color:#0a6cd6; box-shadow:0 0 0 3px #0a6cd6; }
+  .cam b { overflow-wrap:anywhere; }
+  .cam p { margin:2px 0; font-size:.9rem; overflow-wrap:anywhere; }
+  #titulo { display:block; overflow-wrap:anywhere; }
+  .painel {background:#fff; border:2px solid var(--tinta); border-radius:8px; padding:10px 12px 14px; }
+  video { display:block; width:100%; max-height:300px; object-fit:contain; border:3px solid var(--tinta); border-radius:8px; margin-top:8px; background:#000; }
+  .aviso { background:#fff3c4; border:2px solid #7a5400; border-radius:8px; padding:8px 12px; margin:10px 0 0; }
   :focus-visible { outline:4px solid #0a6cd6; outline-offset:2px; }
   pre { background:#fff; border:2px solid var(--tinta); padding:10px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  @media (max-width:520px) { button { width:100%; margin-right:0; } td, th { padding:6px; font-size:.9rem; } }
 </style>
 </head>
 <body>
@@ -31,7 +46,26 @@
   <button id="rodar">Rodar o diagnóstico</button>
   <button id="webcam">Testar a webcam</button>
   <button id="copiar">Copiar o resultado</button>
-  <video id="video" playsinline muted hidden></video>
+
+  <h2>Câmeras</h2>
+  <p class="nota">O navegador esconde parte das câmeras até a permissão ser dada. Por isso a lista é feita duas vezes, antes e depois da permissão. Toque em <b>Pedir permissão e listar de novo</b>, abra cada câmera e responda o que ela mostra.</p>
+  <button id="permissao">Pedir permissão e listar de novo</button>
+  <button id="relistar" class="sec">Listar as câmeras de novo</button>
+  <p id="aviso" class="aviso" hidden></p>
+  <div class="grade">
+    <div id="cameras"></div>
+    <div class="painel">
+      <b id="titulo">Nenhuma câmera aberta</b>
+      <video id="video" playsinline muted hidden></video>
+      <p id="pergunta" class="nota" hidden>O que esta câmera mostra?</p>
+      <div id="respostas" hidden>
+        <button id="rmesa" class="sim">Esta câmera mostra a mesa</button>
+        <button id="rpessoa" class="sim">Esta câmera mostra a pessoa/turma</button>
+      </div>
+      <button id="fechar" class="sec" hidden>Parar a câmera</button>
+    </div>
+  </div>
+
   <h2>Resultado</h2>
   <table><thead><tr><th>Teste</th><th>Resultado</th><th>O que significa</th></tr></thead><tbody id="linhas"></tbody></table>
   <h2>Texto para copiar</h2>
@@ -39,11 +73,108 @@
 </main>
 <script>
   var linhas = document.getElementById('linhas'), texto = document.getElementById('texto'), resumo = [];
+  var video = document.getElementById('video'), fluxo = null, camAberta = null, permitiu = false;
+  var listas = {}, cams = {}, respostas = {}, extras = [];
+  var elCams = document.getElementById('cameras'), aviso = document.getElementById('aviso');
+
   function linha(nome, valor, classe, sentido) {
     var tr = document.createElement('tr');
-    [nome, valor, sentido].forEach(function (t, i) { var td = document.createElement(i === 1 ? 'td' : 'td'); td.textContent = t; if (i === 1) td.className = classe || ''; tr.appendChild(td); });
+    [nome, valor, sentido].forEach(function (t, i) { var td = document.createElement('td'); td.textContent = t; if (i === 1) td.className = classe || ''; tr.appendChild(td); });
     linhas.appendChild(tr); resumo.push(nome + ': ' + valor);
+    atualizar();
   }
+  function curto(id) { return id ? (id.length > 10 ? id.slice(0, 8) + '...' : id) : '(vazio)'; }
+  function descInfo(c) {
+    var p = [];
+    if (c.facing) p.push('facingMode ' + c.facing);
+    if (c.largura) p.push(c.largura + ' x ' + c.altura);
+    return p.length ? p.join(', ') : 'facingMode e resolução: só aparecem depois de abrir a câmera';
+  }
+  function rotuloResp(id) { return respostas[id] === 'mesa' ? 'MESA' : respostas[id] === 'pessoa' ? 'PESSOA/TURMA' : 'sem resposta'; }
+  function montarTexto() {
+    var t = resumo.length ? resumo.slice() : ['Diagnóstico ainda não rodado.'];
+    ['antes', 'depois'].forEach(function (f) {
+      var l = listas[f], nome = 'Câmeras ' + f + ' da permissão';
+      if (!l) { t.push(nome + ': ainda não listadas'); return; }
+      t.push(nome + ': ' + l.length);
+      l.forEach(function (d, i) { var c = cams[d.id] || {}; t.push('  ' + (i + 1) + '. ' + (d.rotulo || '(sem rótulo)') + ' | id ' + curto(d.id) + ' | ' + descInfo(c)); });
+    });
+    var ids = Object.keys(respostas);
+    if (ids.length) {
+      t.push('Respostas do professor:');
+      ids.forEach(function (id) { var c = cams[id] || {}; t.push('  ' + (c.rotulo || '(sem rótulo)') + ' | id ' + curto(id) + ': ' + rotuloResp(id)); });
+    } else if (Object.keys(cams).length) { t.push('Respostas do professor: nenhuma ainda'); }
+    return t.concat(extras).join('\n');
+  }
+  function atualizar() { texto.textContent = montarTexto(); }
+
+  async function listar(fase) {
+    if (!(navigator.mediaDevices && navigator.mediaDevices.enumerateDevices)) { listas[fase] = []; extras.push('Listagem de câmeras não disponível neste navegador.'); desenhar(); return; }
+    try {
+      var d = (await navigator.mediaDevices.enumerateDevices()).filter(function (x) { return x.kind === 'videoinput'; });
+      listas[fase] = d.map(function (x) { return { id: x.deviceId, rotulo: x.label }; });
+      d.forEach(function (x) {
+        var c = cams[x.deviceId] = cams[x.deviceId] || { id: x.deviceId };
+        if (x.label) c.rotulo = x.label;
+        if (x.getCapabilities) { try { var cap = x.getCapabilities(); if (cap.facingMode && cap.facingMode.length && !c.facing) c.facing = cap.facingMode.join('/'); } catch (e) {} }
+      });
+    } catch (err) { listas[fase] = []; extras.push('Erro ao listar câmeras (' + fase + '): ' + err.name); }
+    desenhar();
+  }
+  function desenhar() {
+    elCams.innerHTML = '';
+    var ap = listas.antes, dp = listas.depois, l = dp || ap || [];
+    var cab = document.createElement('p'); cab.className = 'nota';
+    cab.textContent = 'Antes da permissão: ' + (ap ? ap.length : 'não listado') + ' | Depois da permissão: ' + (dp ? dp.length : 'ainda não listado');
+    elCams.appendChild(cab);
+    if (ap && dp && ap.length !== dp.length) {
+      aviso.hidden = false; aviso.textContent = 'A lista mudou: eram ' + ap.length + ' câmera(s) antes da permissão e agora são ' + dp.length + '. A permissão revelou câmeras escondidas.';
+    }
+    if (!l.length) { var v = document.createElement('p'); v.textContent = 'Nenhuma câmera na lista.'; elCams.appendChild(v); }
+    l.forEach(function (d, i) {
+      var c = cams[d.id] || {}, box = document.createElement('div'), aberta = !!d.id && camAberta === d.id;
+      box.className = 'cam' + (aberta ? ' ativa' : '');
+      var b = document.createElement('b'); b.textContent = (i + 1) + '. ' + (d.rotulo || 'Câmera sem rótulo (a permissão ainda não foi dada)'); box.appendChild(b);
+      ['Identificador: ' + curto(d.id), descInfo(c), 'Resposta do professor: ' + rotuloResp(d.id)].forEach(function (t) { var p = document.createElement('p'); p.textContent = t; box.appendChild(p); });
+      var bt = document.createElement('button');
+      bt.textContent = !d.id ? 'Peça a permissão para abrir' : aberta ? 'Câmera aberta' : 'Abrir esta câmera';
+      bt.disabled = !d.id;
+      bt.addEventListener('click', function () { abrir(d.id); });
+      box.appendChild(bt); elCams.appendChild(box);
+    });
+    atualizar();
+  }
+  function parar() {
+    if (fluxo) { fluxo.getTracks().forEach(function (t) { t.stop(); }); fluxo = null; }
+    camAberta = null; video.srcObject = null; video.hidden = true;
+    ['pergunta', 'respostas', 'fechar'].forEach(function (i) { document.getElementById(i).hidden = true; });
+    document.getElementById('titulo').textContent = 'Nenhuma câmera aberta';
+  }
+  async function abrir(id) {
+    parar();
+    var tit = document.getElementById('titulo');
+    try {
+      fluxo = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id } } : true, audio: false });
+      permitiu = true;
+      var tr = fluxo.getVideoTracks()[0], cfg = tr.getSettings(), realId = cfg.deviceId || id || '';
+      var c = cams[realId] = cams[realId] || { id: realId };
+      c.rotulo = tr.label || c.rotulo || ''; c.largura = cfg.width; c.altura = cfg.height;
+      if (cfg.facingMode) c.facing = cfg.facingMode;
+      camAberta = realId;
+      video.srcObject = fluxo; video.hidden = false;
+      try { await video.play(); } catch (e) {}
+      tit.textContent = 'Câmera aberta: ' + (c.rotulo || curto(realId));
+      ['pergunta', 'respostas', 'fechar'].forEach(function (i) { document.getElementById(i).hidden = false; });
+      await listar('depois');
+      return true;
+    } catch (err) {
+      parar(); tit.textContent = 'Não abriu: ' + err.name;
+      extras.push('Erro ao abrir a câmera ' + curto(id) + ': ' + err.name);
+      desenhar(); return false;
+    }
+  }
+  function responder(r) { if (camAberta) { respostas[camAberta] = r; desenhar(); } }
+
   async function rodar() {
     linhas.innerHTML = ''; resumo = [];
     var ua = navigator.userAgent;
@@ -67,30 +198,47 @@
       } catch (err) { xr = 'erro: ' + err.name; cx = 'talvez'; }
     }
     linha('RA de superfície (WebXR)', xr, cx, sx);
-    var cam = 'não disponível', cc = 'nao';
-    if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
-      try { var d = (await navigator.mediaDevices.enumerateDevices()).filter(function (x) { return x.kind === 'videoinput'; }); cam = d.length ? d.length + ' câmera(s) encontrada(s)' : 'nenhuma câmera'; cc = d.length ? 'ok' : 'nao'; } catch (err) { cam = 'erro: ' + err.name; }
-    }
-    linha('Câmera', cam, cc, 'Necessária para a RA de câmera fixa. A permissão é pedida ao testar a webcam.');
+    var fase = permitiu ? 'depois' : 'antes';
+    await listar(fase);
+    var l = listas[fase] || [];
+    linha('Câmeras listadas (' + fase + ' da permissão)', l.length ? l.length + ' câmera(s)' : 'nenhuma câmera', l.length ? 'ok' : 'nao', 'Antes da permissão o navegador pode esconder câmeras. Use o botão de permissão na seção Câmeras e compare.');
     linha('Tela cheia', document.fullscreenEnabled ? 'permitida' : 'bloqueada', document.fullscreenEnabled ? 'ok' : 'talvez', '');
     linha('Fala do navegador (Ouvir)', 'speechSynthesis' in window ? 'existe' : 'não existe', 'speechSynthesis' in window ? 'ok' : 'talvez', 'Serve de reserva quando o arquivo de voz não carrega.');
     var t0 = performance.now(), s = 0; for (var i = 0; i < 4e6; i++) s += Math.sqrt(i); var ms = Math.round(performance.now() - t0);
     linha('Velocidade do processador (teste curto)', ms + ' ms', ms < 40 ? 'ok' : ms < 120 ? 'talvez' : 'nao', 'Menor é melhor. Em computador comum costuma ficar abaixo de 20 ms.');
-    texto.textContent = resumo.join('\n');
+    atualizar();
   }
-  var video = document.getElementById('video'), fluxo = null;
-  document.getElementById('webcam').addEventListener('click', async function () {
-    if (fluxo) { fluxo.getTracks().forEach(function (t) { t.stop(); }); fluxo = null; video.hidden = true; return; }
+
+  document.getElementById('rmesa').addEventListener('click', function () { responder('mesa'); });
+  document.getElementById('rpessoa').addEventListener('click', function () { responder('pessoa'); });
+  document.getElementById('fechar').addEventListener('click', function () { parar(); desenhar(); });
+  document.getElementById('relistar').addEventListener('click', function () { listar(permitiu ? 'depois' : 'antes'); });
+  document.getElementById('permissao').addEventListener('click', async function () {
+    if (!listas.antes) await listar('antes');
+    parar();
     try {
-      fluxo = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-      video.srcObject = fluxo; video.hidden = false; await video.play();
-      var cfg = fluxo.getVideoTracks()[0].getSettings();
-      linha('Teste da webcam', 'funcionou: ' + cfg.width + ' x ' + cfg.height + (cfg.facingMode ? ' (' + cfg.facingMode + ')' : ''), 'ok', 'Toque em "Testar a webcam" de novo para desligar.');
-      texto.textContent = resumo.join('\n');
-    } catch (err) { linha('Teste da webcam', 'falhou: ' + err.name, 'nao', 'Verifique a permissão da câmera e se a administração do colégio a bloqueou.'); texto.textContent = resumo.join('\n'); }
+      var f = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      f.getTracks().forEach(function (t) { t.stop(); });
+      permitiu = true; aviso.hidden = true;
+    } catch (err) {
+      extras.push('Permissão da câmera falhou: ' + err.name);
+      aviso.hidden = false; aviso.textContent = 'A permissão não foi dada (' + err.name + '). Verifique o cadeado ao lado do endereço ou se a administração do colégio bloqueou a câmera.';
+    }
+    await listar('depois');
+  });
+  document.getElementById('webcam').addEventListener('click', async function () {
+    if (fluxo) { parar(); desenhar(); return; }
+    var ok = await abrir(null), c = cams[camAberta] || {};
+    if (ok) linha('Teste da webcam', 'funcionou: ' + c.largura + ' x ' + c.altura + (c.facing ? ' (' + c.facing + ')' : ''), 'ok', 'Toque em "Testar a webcam" de novo para desligar.');
+    else linha('Teste da webcam', 'falhou', 'nao', 'Verifique a permissão da câmera e se a administração do colégio a bloqueou.');
   });
   document.getElementById('rodar').addEventListener('click', rodar);
-  document.getElementById('copiar').addEventListener('click', function () { if (navigator.clipboard) navigator.clipboard.writeText(texto.textContent).catch(function () {}); });
+  document.getElementById('copiar').addEventListener('click', function () {
+    atualizar();
+    var b = document.getElementById('copiar');
+    if (navigator.clipboard) navigator.clipboard.writeText(texto.textContent).then(function () { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Copiar o resultado'; }, 1500); }).catch(function () {});
+  });
+  desenhar();
 </script>
 </body>
 </html>
