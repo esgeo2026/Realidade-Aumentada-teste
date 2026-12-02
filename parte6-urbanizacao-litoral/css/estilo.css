@@ -1,0 +1,68 @@
+:root { --tinta:#1c1440; --rosa:#ff4fa3; --papel:#fffaf4; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html, body { margin:0; height:100%; overflow:hidden; background:#1c1440; font:16px/1.4 system-ui, "Segoe UI", Arial, sans-serif; color:var(--tinta); }
+
+/* o céu é um fundo de página: não custa desenho 3D */
+#palco { position:fixed; inset:0; touch-action:none; background:linear-gradient(#7fc4ee, #cdeaf7 55%, #f6e7cf); }
+body.noite #palco { background:linear-gradient(#150f3a, #4b2a73 38%, #b0508a 62%, #f29a6b 82%, #3a2250); }
+#palco canvas { display:block; position:relative; z-index:1; }
+/* RA: véu entre o vídeo e a maquete para as luzes aparecerem */
+body.ra #palco, body.ra.noite #palco { background:#111; }
+body.ra #btCamera { display:none; }
+body.ra.noite #palco::after { content:""; position:absolute; inset:0; z-index:0; background:rgba(28,12,70,.5); pointer-events:none; }
+
+#interface { position:fixed; inset:0; z-index:2; pointer-events:none; }
+button { pointer-events:auto; min-height:46px; padding:8px 14px; border:2px solid var(--tinta); border-radius:10px; background:var(--papel); color:var(--tinta); font:700 .95rem system-ui, Arial, sans-serif; cursor:pointer; }
+button[aria-pressed="true"] { background:var(--tinta); color:#fff; }
+button.destaque { background:var(--rosa); color:#1c0b2b; }
+button.ra { background:#ffc53d; }
+button:focus-visible { outline:4px solid #0a6cd6; outline-offset:2px; }
+
+#topo { position:absolute; left:8px; top:8px; width:min(360px, calc(100vw - 16px)); padding:10px 14px; border-radius:12px; background:rgba(255,250,244,.94); }
+#topo h1 { margin:0; font-size:1.2rem; }
+#topo p { margin:4px 0 0; font-size:.86rem; line-height:1.3; }
+#medida { font-weight:700; }
+
+#nomes .nome { position:absolute; left:0; top:0; min-height:44px; padding:4px 11px; white-space:nowrap; box-shadow:0 3px 10px rgba(0,0,0,.4); }
+#nomes .nome.visto { background:#bff3e4; }
+
+#base { position:absolute; right:8px; bottom:8px; width:min(440px, calc(100vw - 16px)); max-height:calc(100% - 16px); display:flex; flex-direction:column; justify-content:flex-end; gap:8px; }
+.folha { pointer-events:auto; overflow:auto; min-height:0; padding:10px 14px; border:2px solid var(--tinta); border-radius:12px; background:var(--papel); }
+.folha p { margin:6px 0; }
+.cabFolha { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.cabFolha h2 { margin:0; font-size:1.05rem; }
+#infoPergunta { font-weight:700; }
+#infoConta { font-size:.8rem; }
+.linha { display:flex; flex-wrap:wrap; gap:6px; }
+.linha button { flex:1 1 30%; }
+
+#camCorpo p { margin:6px 0; font-size:.95rem; line-height:1.3; }
+#camCorpo .linha { margin-top:6px; }
+#camCorpo .linha.coluna button { flex:1 1 100%; }
+.ajuste { display:grid; grid-template-columns:9.5em 1fr; align-items:center; gap:8px; font-size:.9rem; }
+.ajuste input { width:100%; min-height:40px; }
+
+#mensagem { position:absolute; left:50%; top:8px; transform:translateX(-50%); width:max-content; max-width:min(460px, calc(100vw - 16px)); margin:0; padding:8px 14px; border-radius:10px; background:#1c1440; color:#fff; border:2px solid #fff; z-index:3; }
+#carregando { position:absolute; inset:0; display:grid; place-content:center; padding:24px; text-align:center; background:#1c1440; color:#fff; }
+
+/* tela estreita: texto enxuto em cima, botões embaixo */
+@media (max-width:700px) {
+  #topo { width:calc(100vw - 16px); padding:6px 10px; }
+  #topo p { font-size:.76rem; }
+  #base { max-height:55%; }
+  #nomes .nome { font-size:.78rem; padding:3px 7px; }
+  #mensagem { top:auto; bottom:56%; }
+}
+/* no Chromebook a barra de teclado fica no canto de baixo à esquerda */
+@media (max-width:760px) { body.chromebook #base { bottom:64px; max-height:calc(100% - 72px); } }
+
+/* desafios urbanos */
+button.alerta { background:#ffd400; }
+button.alerta[aria-pressed="true"] { background:var(--tinta); color:#ffd400; }
+button.moradia { background:#ffb38a; }
+button.moradia[aria-pressed="true"] { background:var(--tinta); color:#ffb38a; }
+#nomes .nome.moradia { border-color:#8a3a14; background:#ffd0b5; }
+#barra { display:flex; flex-direction:column; gap:6px; }
+#nomes .nome.desafios { border-color:#8a4b00; background:#ffe36e; }
+#nomes .nome.desafios.visto, #nomes .nome.moradia.visto { background:#bff3e4; }

@@ -1,0 +1,57 @@
+// Textos da cena 1 (protótipo). Revisar antes de usar em aula. Sem emoji e sem travessão.
+// "perto" é a distância da câmera quando o grupo toca no nome.
+export const TEMAS = {
+  cidade: [
+    { id: 'torre', nome: 'Metrópole', titulo: 'Metrópole', perto: 6,
+      texto: 'Cidade que é um grande centro de influência sobre outras cidades.',
+      pergunta: 'O que uma metrópole oferece que atrai pessoas de cidades menores?' },
+    { id: 'predios', nome: 'Centro vertical', titulo: 'Centro verticalizado', perto: 6,
+      texto: 'Muitos prédios altos juntos: mais pessoas, empregos e serviços ocupam pouco espaço de chão.',
+      pergunta: 'Que vantagens e que problemas essa concentração pode trazer?' },
+    { id: 'via', nome: 'Via elevada', titulo: 'Ligações entre cidades', perto: 6,
+      texto: 'Vias ligam o centro aos municípios vizinhos. Quando as áreas urbanas vizinhas se juntam sem intervalo, há conurbação.',
+      pergunta: 'Quem usa esse caminho todos os dias, e para quê?' },
+    { id: 'ponte', nome: 'Ponte', titulo: 'Ponte levadiça', perto: 4.5,
+      texto: 'A ponte liga as duas margens. Quando sobe para o barco passar, os carros precisam esperar.',
+      pergunta: 'Toque em "Subir a ponte" e observe: o que acontece com a rua quando uma ligação é interrompida?' },
+    { id: 'cafe', nome: 'Café na calçada', titulo: 'A rua como lugar de encontro', perto: 2.8,
+      texto: 'Pessoas caminham, conversam e tomam café ao ar livre.',
+      pergunta: 'O que faz as pessoas quererem ficar em uma rua? O que faz evitarem?' },
+    { id: 'ciclovia', nome: 'Ciclovia', titulo: 'Quem vai de bicicleta', perto: 3,
+      texto: 'Há um caminho separado para bicicletas, mas ele termina antes do canal.',
+      pergunta: 'O que acontece com o ciclista onde a ciclovia acaba? Como vocês resolveriam?' },
+  ],
+  desafios: [
+    { id: 'transito', nome: 'Congestionamento', titulo: 'Congestionamento', perto: 4.6,
+      texto: 'Muitos veículos no mesmo caminho e no mesmo horário: em um dos sentidos da via, o trânsito anda e para.',
+      pergunta: 'Que mudanças no transporte e nos lugares de trabalho e moradia poderiam diminuir essa fila?' },
+    { id: 'poluicao', nome: 'Poluição do ar', titulo: 'Poluição do ar', perto: 4.4,
+      texto: 'Chaminés e veículos lançam fumaça e partículas no ar, que as pessoas respiram.',
+      pergunta: 'Quem sente primeiro os efeitos dessa fumaça? O que cabe ao poder público, às empresas e aos moradores?' },
+    { id: 'rio', nome: 'Rio poluído', titulo: 'Poluição no rio', perto: 3.2,
+      texto: 'Um cano despeja água suja no canal. Esgoto sem tratamento e lixo escurecem a água, causam mau cheiro e podem transmitir doenças.',
+      pergunta: 'De onde vem a sujeira e para onde a água a leva? Coletar o esgoto é o mesmo que tratar?' },
+    { id: 'lixao', nome: 'Lixo a céu aberto', titulo: 'Área poluída por lixo', perto: 2.8,
+      texto: 'No lixão, os resíduos ficam sem proteção do solo. O aterro sanitário é uma obra preparada para receber e controlar o lixo.',
+      pergunta: 'Quem mora perto desse lugar? O que precisaria mudar?' },
+    { id: 'inseguranca', nome: 'Insegurança', titulo: 'Violência e insegurança', perto: 2.8,
+      texto: 'Duas pessoas em uma moto passam devagar perto das mesas. Quem está no café fica com receio.',
+      pergunta: 'Só pela aparência dá para saber a intenção de alguém? O que torna uma rua mais segura sem julgar pessoas?' },
+  ],
+  moradia: [
+    { id: 'favela', nome: 'Favela no morro', titulo: 'Comunidade no alto do morro', perto: 4.2,
+      texto: 'No alto do morro, casas construídas pelos próprios moradores, muito próximas e ligadas por escadaria. Há vida e organização, mas podem faltar saneamento e proteção contra deslizamentos.',
+      pergunta: 'De que serviços essa comunidade precisa e quem deve garantir?' },
+    { id: 'palafitas', nome: 'Palafitas', titulo: 'Casas sobre a água', perto: 2.8,
+      texto: 'Palafitas são casas sobre estacas, em áreas que alagam. Aqui o esgoto e o lixo do canal ficam junto das famílias.',
+      pergunta: 'Por que algumas famílias moram em áreas que alagam? O que deveria mudar?' },
+    { id: 'segregacao', nome: 'Muro e segregação', titulo: 'Segregação no espaço', perto: 6.2, mirar: [-4.8, 0.35, 2.4],
+      texto: 'Embaixo, um condomínio murado com torres, piscina e árvores. Ao lado, no alto do morro, casas apertadas. O espaço mostra acesso desigual à moradia e aos serviços.',
+      pergunta: 'Quem consegue escolher onde morar? O que o muro separa?' },
+  ],
+};
+
+export const LEITURA = {
+  dia: 'De dia, observe as formas: onde estão os prédios altos, as casas e os caminhos?',
+  noite: 'À noite, observe onde a luz se concentra. Cena fictícia: a luz, sozinha, não mede a renda de um lugar.',
+};

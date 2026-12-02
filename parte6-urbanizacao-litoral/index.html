@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RA - Ipê Litoral (7º ano, protótipo)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/estilo.css">
+  <script type="importmap">
+  { "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body class="noite">
+  <div id="palco" role="img" aria-label="Maquete 3D de uma cidade litorânea fictícia com prédios altos, canal poluído, ponte levadiça, pessoas, ciclistas, café, trânsito, palafitas, favela no morro e condomínio murado"></div>
+
+  <div id="interface">
+    <div id="nomes"></div>
+
+    <header id="topo">
+      <h1>Ipê Litoral</h1>
+      <p>Cidade fictícia. Toque nos nomes para observar.</p>
+      <p id="leitura" aria-live="polite"></p>
+      <p id="medida" hidden></p>
+    </header>
+
+    <div id="base">
+      <section id="cartaoInfo" class="folha" hidden aria-live="polite">
+        <div class="cabFolha"><h2 id="infoTitulo"></h2><button id="infoFechar">Fechar</button></div>
+        <p id="infoTexto"></p>
+        <p id="infoPergunta"></p>
+        <p id="infoConta"></p>
+      </section>
+
+      <section id="painelCamera" class="folha" hidden aria-live="polite">
+        <div class="cabFolha"><h2 id="camTitulo"></h2></div>
+        <div id="camCorpo"></div>
+      </section>
+
+      <nav id="barra">
+        <div class="temas linha" role="group" aria-label="O que observar">
+          <button data-tema="cidade" aria-pressed="true">Cidade</button>
+          <button data-tema="desafios" class="alerta" aria-pressed="false">Desafios</button>
+          <button data-tema="moradia" class="moradia" aria-pressed="false">Moradia</button>
+        </div>
+        <div class="principais linha">
+          <button id="btHora" class="destaque">Ver de dia</button>
+          <button id="btPonte" aria-pressed="false">Subir a ponte</button>
+          <button id="btNomes">Esconder nomes</button>
+          <button id="btCamera" class="ra" hidden>RA com a câmera</button>
+        </div>
+        <div class="controlesRA linha" hidden>
+          <button id="btGirar">Girar</button>
+          <button id="btMenor">Menor</button>
+          <button id="btMaior">Maior</button>
+          <button id="btReajustar">Reajustar</button>
+          <button id="btSairRA">Sair da câmera</button>
+        </div>
+      </nav>
+    </div>
+
+    <p id="mensagem" role="alert" hidden></p>
+    <div id="carregando">Construindo a cidade...</div>
+  </div>
+
+  <noscript>Esta atividade precisa de JavaScript.</noscript>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('carregando').textContent = 'Este arquivo precisa ser aberto por um endereço http ou https.';
+    } else {
+      setTimeout(() => { const c = document.getElementById('carregando'); if (c && !c.hidden && !window.maquetePronta) c.textContent = 'A cidade está demorando. Confira a internet e recarregue a página.'; }, 20000);
+    }
+  </script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
