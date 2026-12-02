@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { ligarChromebook } from './chromebook.js';
+import { ligarCameraBacia } from './camera-bacia.js';
 import { novoEstado, avancar, pesos, fundura, nomeDoNivel, leitura } from './simulacao.js';
-import { CONCEITO, ROTULOS, GOTA, TEXTO_DIVISOR, TEXTO_CORTE, DESAFIO, AVISO, CREDITOS } from './conteudo.js';
+import { CONCEITO, ROTULOS, GOTA, TEXTO_DIVISOR, TEXTO_CORTE, DESAFIO, QUIZ, AVISO, CREDITOS } from './conteudo.js';
 
 const $ = id => document.getElementById(id);
 const v3 = a => new THREE.Vector3(a[0], a[1], a[2]);
@@ -31,7 +32,8 @@ const maquete = new THREE.Group(); mesa.add(maquete); // a maquete, em metros
 
 // ---------------- estado da tela ----------------
 let dados, estado = novoEstado(), pausado = false, relogio = 0;
-let modo = 'tela';            // 'tela', 'ra' (WebXR) ou 'cartao'
+let modo = 'tela';            // 'tela', 'ra' (WebXR), 'cartao' ou 'fixa' (câmera parada)
+let fixa = null;
 let cameraAtiva = camera;
 let vista = 'perspectiva', voo = null, painel = null, nomesVisiveis = true;
 let destaqueDivisor = false, gota = null, desafio = null, escolhido = null, rotuloPonto = false;
@@ -274,7 +276,7 @@ function prepararNomes() {
   moverPonto(52);
 }
 function nomeVisivel(q) {
-  if (desafio) return false;
+  if (desafio || quiz) return false;
   if (!q.id) return destaqueDivisor && !gota;
   if (gota) return q.id === 'exutorio';
   if (!nomesVisiveis) return false;
@@ -299,7 +301,7 @@ function posicionarNomes() {
   const limiteCima = $('topo').getBoundingClientRect().bottom + 4;
   const limiteBaixo = (innerWidth >= 900 && innerWidth > innerHeight) ? innerHeight - 8 : $('base').firstElementChild ? Math.min(...[...$('base').children].filter(c => !c.hidden).map(c => c.getBoundingClientRect().top)) - 4 : innerHeight;
   const postos = [], lista = [];
-  const visivelNoAmbiente = mesa.visible && (modo !== 'cartao' || cartao.achou);
+  const visivelNoAmbiente = mesa.visible && (modo !== 'cartao' || cartao.achou) && (modo !== 'fixa' || (fixa.visivel && !fixa.calibrando));
   for (const q of nomes) {
     let mostra = visivelNoAmbiente && nomeVisivel(q);
     if (mostra) {
@@ -357,7 +359,7 @@ function abrirPainel(qual) {
   ajustarCentro();
 }
 function limparDestaques() {
-  mostrarDivisor(false); mostrarPonto(false); pararGota(); encerrarDesafio();
+  mostrarDivisor(false); mostrarPonto(false); pararGota(); encerrarDesafio(); encerrarQuiz();
   escolhido = null; nomes.forEach(q => q.el.removeAttribute('aria-pressed'));
 }
 $('infoFechar').addEventListener('click', () => { limparDestaques(); abrirPainel(null); });
@@ -412,6 +414,7 @@ orbita.addEventListener('start', () => { voo = null; });
 $('btVista').addEventListener('click', () => enquadrar(vista === 'superior' ? 'perspectiva' : 'superior'));
 addEventListener('resize', () => {
   if (modo === 'ra') return;
+  if (modo === 'fixa') { renderer.setSize(innerWidth, innerHeight); nomes.forEach(q => { q.largura = 0; }); return; }
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
   nomes.forEach(q => { q.largura = 0; }); if (dados) enquadrar(vista, true);
 });
@@ -555,6 +558,40 @@ function responderToque(local) {
 }
 $('btDesafio').addEventListener('click', iniciarDesafio);
 
+// ---------------- quiz sobre a bacia e o cuidado com a água ----------------
+let quiz = null;
+function encerrarQuiz() { quiz = null; document.body.classList.remove('quiz'); }
+function telaQuiz(titulo, html, botoes) {
+  abrirInfo(titulo, html, botoes, true);
+  document.body.classList.add('quiz');
+  nomes.forEach(q => { q.el.hidden = true; });
+  $('cartaoInfo').scrollTop = 0;
+}
+function perguntaQuiz() {
+  const q = QUIZ[quiz.i];
+  telaQuiz(`Quiz: ${quiz.i + 1} de ${QUIZ.length}`, `<p class="temaQuiz">${q.tema}</p><p><strong>${q.pergunta}</strong></p>`,
+    q.opcoes.map((t, i) => [t, b => responderQuiz(i, b)]));
+}
+function responderQuiz(i, botao) {
+  const q = QUIZ[quiz.i], certo = i === q.certa;
+  if (certo) quiz.acertos++; else quiz.rever.push(q.tema);
+  [...$('infoBotoes').children].forEach((o, k) => { o.disabled = true; if (k === q.certa) o.classList.add('certa'); });
+  if (!certo) botao.classList.add('errada');
+  $('infoTexto').insertAdjacentHTML('beforeend', `<p class="retornoQuiz"><strong>${certo ? 'Isso mesmo.' : 'Ainda não.'}</strong> ${q.retorno}</p>`);
+  const seguir = document.createElement('button');
+  seguir.className = 'seguir'; seguir.textContent = quiz.i + 1 < QUIZ.length ? 'Próxima pergunta' : 'Ver resultado';
+  seguir.addEventListener('click', () => { quiz.i++; if (quiz.i < QUIZ.length) perguntaQuiz(); else fimQuiz(); });
+  $('infoBotoes').appendChild(seguir);
+  seguir.scrollIntoView({ block: 'nearest' });
+}
+function fimQuiz() {
+  const rever = quiz.rever.length ? `<p>Para rever com o grupo: ${quiz.rever.join(', ')}.</p>` : '<p>O grupo acertou todos os temas.</p>';
+  telaQuiz('Resultado do quiz', `<p><strong>${quiz.acertos} de ${QUIZ.length} respostas certas.</strong></p>${rever}<p>Conversem: que atitude vocês podem tomar para cuidar da água da bacia onde moram?</p>`,
+    [['Fazer o quiz de novo', iniciarQuiz], ['Voltar à maquete', () => { limparDestaques(); abrirPainel(null); }]]);
+}
+function iniciarQuiz() { limparDestaques(); quiz = { i: 0, acertos: 0, rever: [] }; perguntaQuiz(); }
+$('btQuiz').addEventListener('click', iniciarQuiz);
+
 // toque na maquete (usado no desafio)
 const raio = new THREE.Raycaster(), dedo = new THREE.Vector2();
 function tocarMaquete() {
@@ -565,7 +602,7 @@ let inicioToque = null;
 for (const el of [palco, $('palcoCartao')]) {
   el.addEventListener('pointerdown', e => { inicioToque = [e.clientX, e.clientY]; });
   el.addEventListener('pointerup', e => {
-    if (!dados || !desafio || !inicioToque || Math.hypot(e.clientX - inicioToque[0], e.clientY - inicioToque[1]) > 8) return;
+    if (!dados || !desafio || fixa?.calibrando || !inicioToque || Math.hypot(e.clientX - inicioToque[0], e.clientY - inicioToque[1]) > 8) return;
     const r = (modo === 'cartao' ? cartao.renderer : renderer).domElement.getBoundingClientRect();
     dedo.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     cameraAtiva.updateMatrixWorld(); maquete.updateWorldMatrix(true, true);
@@ -672,6 +709,7 @@ function modoCamera(sim) {
   document.querySelector('.secundarios').querySelectorAll('.ra').forEach(b => { b.style.display = sim ? 'none' : ''; });
   $('btVista').hidden = sim;
   $('btMover').hidden = modo !== 'ra';
+  $('btReajustar').hidden = modo !== 'fixa';
   nomes.forEach(q => { q.largura = 0; });
 }
 $('btRA').addEventListener('click', async () => {
@@ -687,7 +725,7 @@ $('btRA').addEventListener('click', async () => {
     sessao.addEventListener('end', sairRA);
     avisar('Aponte a câmera para a carteira e mova o celular devagar. Quando o anel amarelo aparecer, toque na tela.');
   } catch (e) {
-    avisar('Não consegui abrir a Realidade Aumentada neste aparelho (' + e.name + '). Use o cartão impresso ou explore a maquete em 3D na tela.', 12000);
+    avisar('Não consegui abrir a Realidade Aumentada neste aparelho (' + e.name + '). Use o botão "RA com a câmera" ou explore a maquete em 3D na tela.', 12000);
     renderer.xr.getSession()?.end();
   }
 });
@@ -719,12 +757,13 @@ function sairRA() {
 $('btMover').addEventListener('click', () => { posto = false; mesa.visible = false; avisar('Aponte para o novo lugar e toque na tela quando o anel aparecer.'); });
 const ajustarMaquete = (giro, fator) => {
   if (modo === 'ra') { mesa.rotation.y += giro; escalaRA = Math.max(0.5, Math.min(3, escalaRA * fator)); mesa.scale.setScalar(escalaRA); }
+  else if (modo === 'fixa') { if (giro) fixa.girar(1); else fixa.tamanho(fator > 1 ? 1 : -1); }
   else if (modo === 'cartao') { cartao.giro += giro; cartao.escala = Math.max(1.6, Math.min(7, cartao.escala * fator)); posicionarNoCartao(); }
 };
 $('btGirar').addEventListener('click', () => ajustarMaquete(Math.PI / 6, 1));
 $('btMenor').addEventListener('click', () => ajustarMaquete(0, 0.85));
 $('btMaior').addEventListener('click', () => ajustarMaquete(0, 1.18));
-$('btSairRA').addEventListener('click', () => { if (modo === 'ra') renderer.xr.getSession()?.end(); else if (modo === 'cartao') sairCartao(); });
+$('btSairRA').addEventListener('click', () => { if (modo === 'ra') renderer.xr.getSession()?.end(); else if (modo === 'cartao') sairCartao(); else if (modo === 'fixa') fixa.sair(); });
 
 // ---------------- Realidade Aumentada no cartão impresso (MindAR, Android e iPhone) ----------------
 let cartao = null, abrindo = false;
@@ -782,6 +821,14 @@ function sairCartao() {
   renderer.setAnimationLoop(quadro); enquadrar('perspectiva', true);
 }
 
+// ---------------- Realidade Aumentada com a câmera parada (Chromebook, sem cartão) ----------------
+if (new URLSearchParams(location.search).get('camera') === 'simulada') await import('../ferramentas/camera-simulada.js');
+fixa = ligarCameraBacia({
+  renderer, camera, cena, mesa, maquete, palco, $, avisar,
+  aoEntrar: () => { limparDestaques(); abrirPainel(null); voo = null; modo = 'fixa'; cameraAtiva = camera; orbita.enabled = false; camera.clearViewOffset(); camera.zoom = 1; modoCamera(true); },
+  aoSair: () => { modo = 'tela'; orbita.enabled = true; modoCamera(false); camera.fov = 38; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); abrirPainel(null); enquadrar('perspectiva', true); },
+});
+
 // ---------------- laço de animação ----------------
 let anterior = 0, contaTela = 0;
 function quadro(tempo, frame) {
@@ -809,7 +856,7 @@ function quadro(tempo, frame) {
   if (contaTela > 0.12) { contaTela = 0; atualizarIndicadores(); }
   if (painel === 'corte') desenharCorte();
   if (modo === 'tela') { orbita.update(); aplicarCentro(dt); renderer.render(cena, camera); }
-  else if (modo === 'ra') renderer.render(cena, camera);
+  else if (modo === 'ra' || modo === 'fixa') renderer.render(cena, camera);
   else cartao.renderer.render(cartao.mindar.scene, cartao.mindar.camera);
   posicionarNomes();
 }
@@ -818,6 +865,6 @@ document.title = 'RA - Bacia hidrográfica (6º ano)';
 console.info(CONCEITO);
 // o conceito principal aparece ao abrir
 setTimeout(() => { if (!painel && !desafio) abrirInfo('O que é uma bacia hidrográfica?', `<p>${CONCEITO}</p><p>Gire a maquete com o dedo e toque nos nomes. <small>${CREDITOS}</small></p>`); }, 700);
-ligarChromebook({ camera, orbita, ativo: () => modo === 'tela' && !!dados, parar: () => { voo = null; }, recentrar: () => enquadrar('perspectiva'), esconder: ['#btRA'] });
+ligarChromebook({ camera, orbita, ativo: () => modo === 'tela' && !!dados, parar: () => { voo = null; }, recentrar: () => enquadrar('perspectiva'), esconder: ['#btRA', '#btCartao'] });
 // usado apenas nos testes do computador
 window.bacia = { renderer, passoGota: s => { for (let i = 0; i < s * 10; i++) { relogio += 0.1; animarGota(0.1); } return gota && { fim: gota.fim, fora: gota.fora, pos: bolinha.position.toArray() }; }, get estado() { return estado; }, get dados() { return dados; }, pecas, maquete, camera, orbita, avancar: s => { avancar(estado, s); aplicarAgua(); atualizarIndicadores(); desenharCorte(); } };

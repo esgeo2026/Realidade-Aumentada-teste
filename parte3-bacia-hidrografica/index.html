@@ -67,6 +67,11 @@
         <p class="dica" id="corteTexto"></p>
       </section>
 
+      <section id="painelCamera" class="folha" hidden aria-live="polite">
+        <div class="cabFolha"><h2 id="camTitulo"></h2></div>
+        <div id="camCorpo"></div>
+      </section>
+
       <nav id="barra">
         <div class="principais">
           <button id="btDivisor" aria-pressed="false">Ver divisor</button>
@@ -79,14 +84,17 @@
           <button id="btVista">Vista superior</button>
           <button id="btNomes" aria-pressed="true">Esconder nomes</button>
           <button id="btDesafio">Desafio</button>
+          <button id="btQuiz">Quiz</button>
           <button id="btRA" class="ra" hidden>Ver na carteira</button>
-          <button id="btCartao" class="ra">Usar cartão impresso</button>
+          <button id="btCamera" class="ra" hidden>RA com a câmera</button>
+          <button id="btCartao" class="ra" hidden>Usar cartão impresso</button>
         </div>
         <div class="controlesRA" hidden>
           <button id="btMover">Mudar de lugar</button>
           <button id="btGirar">Girar</button>
           <button id="btMenor">Menor</button>
           <button id="btMaior">Maior</button>
+          <button id="btReajustar" hidden>Reajustar</button>
           <button id="btSairRA" class="ra">Sair da câmera</button>
         </div>
       </nav>

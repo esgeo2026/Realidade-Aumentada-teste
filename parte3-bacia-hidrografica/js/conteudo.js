@@ -49,3 +49,34 @@ export const DESAFIO = {
 
 export const AVISO = 'Simulação qualitativa. Bacia fictícia, relevo exagerado, tempo acelerado.';
 export const CREDITOS = 'Maquete 3D feita por código para esta atividade. Bibliotecas three.js 0.160.0 e MindAR 1.2.5 (licença MIT). Nenhum dado do aluno é coletado.';
+
+// Quiz: "certa" é a posição da resposta correta (a primeira é 0).
+export const QUIZ = [
+  { tema: 'Bacia hidrográfica', pergunta: 'O que é uma bacia hidrográfica?', certa: 1,
+    opcoes: ['Um lago grande onde vários rios param.', 'O conjunto de terras drenadas por um rio principal e seus afluentes.', 'Apenas o leito do rio principal.'],
+    retorno: 'A bacia inclui as encostas, os afluentes e o rio principal, dentro do divisor de águas.' },
+  { tema: 'Divisor de águas', pergunta: 'Para que serve a ideia de divisor de águas?', certa: 0,
+    opcoes: ['Mostra os pontos altos que separam a água de uma bacia da água de outra.', 'Mostra o ponto mais fundo do rio.', 'Mostra onde a água do mar encontra o rio.'],
+    retorno: 'De um lado do divisor a água escoa para uma bacia. Do outro lado, vai para outra.' },
+  { tema: 'Montante e jusante', pergunta: 'Uma casa está a jusante de uma fábrica, no mesmo rio. O que isso quer dizer?', certa: 2,
+    opcoes: ['A casa fica mais perto da nascente que a fábrica.', 'A casa fica em outra bacia.', 'A água passa pela fábrica antes de chegar à casa.'],
+    retorno: 'Jusante é o lado para onde a água vai. O que é lançado no rio pode chegar a quem está a jusante.' },
+  { tema: 'Mata ciliar', pergunta: 'Por que é importante preservar a mata ciliar?', certa: 0,
+    opcoes: ['Ela protege as margens, ajuda a água a infiltrar e segura o solo.', 'Ela faz o rio correr em direção à nascente.', 'Ela impede que chova na bacia.'],
+    retorno: 'Sem essa vegetação, mais terra pode ser levada para dentro do rio.' },
+  { tema: 'Nascentes', pergunta: 'Qual atitude ajuda a proteger uma nascente?', certa: 1,
+    opcoes: ['Retirar a vegetação em volta para a água aparecer melhor.', 'Manter a vegetação em volta e não jogar lixo nem esgoto ali.', 'Cobrir a área com cimento.'],
+    retorno: 'A nascente depende da água que infiltra no solo e precisa ficar livre de poluição.' },
+  { tema: 'Cidade e chuva', pergunta: 'O que tende a acontecer quando o solo de uma área é coberto por asfalto e concreto?', certa: 2,
+    opcoes: ['Mais água infiltra no solo.', 'A chuva diminui.', 'Menos água infiltra e mais água escoa depressa para os rios.'],
+    retorno: 'Com mais escoamento rápido, aumenta o risco de alagamentos e cheias.' },
+  { tema: 'Poluição', pergunta: 'Por que o lixo jogado na rua pode chegar a um rio distante?', certa: 0,
+    opcoes: ['Porque a chuva pode levá-lo pelas galerias e pelas encostas até os cursos de água.', 'Porque o rio sobe até as ruas todos os dias.', 'Porque o lixo evapora e cai no rio.'],
+    retorno: 'Tudo o que está na bacia pode acabar no rio. Cuidar da rua também é cuidar da água.' },
+  { tema: 'Uso da água', pergunta: 'Qual atitude economiza água no dia a dia?', certa: 1,
+    opcoes: ['Lavar a calçada com a mangueira aberta.', 'Fechar a torneira enquanto escova os dentes.', 'Deixar um vazamento para consertar no ano que vem.'],
+    retorno: 'Evitar desperdício e consertar vazamentos ajuda a conservar a água.' },
+  { tema: 'Responsabilidade', pergunta: 'Quem deve cuidar da água de uma bacia hidrográfica?', certa: 2,
+    opcoes: ['Somente quem mora perto do exutório.', 'Somente quem planta.', 'Poder público, empresas e moradores de toda a bacia.'],
+    retorno: 'A água liga lugares diferentes, por isso o cuidado precisa ser de todos, cada um com a sua parte.' },
+];

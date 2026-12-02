@@ -77,3 +77,18 @@ body.camera .titulo { display:none; }
   .secundarios button, .controlesRA button { flex:1 1 30%; }
 }
 @media (max-height:640px) and (orientation:portrait) { #aviso { display:none; } #corte { max-height:22vh; } }
+
+/* RA com a câmera parada: o vídeo fica atrás do desenho 3D */
+#palco canvas { position:relative; z-index:1; }
+#camCorpo p { margin:6px 0; font-size:.95rem; line-height:1.3; }
+#camCorpo .linha { margin-top:6px; }
+#camCorpo .linha.coluna button { flex:1 1 100%; }
+.ajuste { display:grid; grid-template-columns:9.5em 1fr; align-items:center; gap:8px; font-size:.9rem; }
+.ajuste input { width:100%; min-height:40px; }
+
+/* quiz: a folha ocupa o lugar dos botões */
+body.quiz #barra { display:none !important; }
+body.quiz #cartaoInfo { max-height:100%; }
+.temaQuiz { font-size:.76rem; text-transform:uppercase; letter-spacing:.05em; font-weight:700; }
+#infoBotoes button.certa:disabled, #infoBotoes button.errada:disabled { opacity:1; }
+#infoBotoes.coluna button.seguir { background:var(--tinta); color:#fff; text-align:center; }
